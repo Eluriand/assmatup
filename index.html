@@ -261,7 +261,7 @@
           </select>
         </div>
         <div>
-          <span class="lbl-unite">brut</span>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
           <input type="number" id="m-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -284,7 +284,7 @@
       <p class="desc">Calcule la retenue sur salaire pour une absence non rémunérée (ex : maladie de l'enfant justifiée par certificat médical, absence de l'assistante maternelle…). Méthode de la convention collective : salaire mensualisé × heures d'absence ÷ heures qui auraient dû être réellement travaillées dans le mois.</p>
       <div class="grid">
         <div>
-          <span class="lbl-unite">brut</span>
+          <label>Salaire mensualisé <span class="lbl-unite">brut</span> (€)</label>
           <input type="number" id="a-salaire" step="0.01" placeholder="ex : 780">
         </div>
         <div>
@@ -314,7 +314,7 @@
       <p class="desc">Les heures au-delà du contrat et jusqu'à 45 h par semaine sont des heures <strong>complémentaires</strong>, payées au taux normal. Au-delà de 45 h, ce sont des heures <strong>majorées</strong>, au taux de majoration prévu au contrat.</p>
       <div class="grid">
         <div>
-          <span class="lbl-unite">brut</span>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
           <input type="number" id="h-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -359,7 +359,7 @@
           </select>
         </div>
         <div>
-          <span class="lbl-unite">brut</span>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
           <input type="number" id="c-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -372,7 +372,7 @@
           <div class="hint">2,5 jours par mois (ou par période de 4 semaines) d'accueil, 30 jours au maximum, arrondi au jour supérieur</div>
         </div>
         <div>
-          <span class="lbl-unite">brut</span>
+          <label>Total <span class="lbl-unite">brut</span> versé sur la période de référence (€)</label>
           <input type="number" id="c-total" step="0.01" placeholder="ex : 8400">
           <div class="hint">Salaires, heures complémentaires et majorées, régularisations. Hors indemnités d'entretien, de repas et kilométriques</div>
         </div>
@@ -393,7 +393,7 @@
       <p class="desc">En fin de contrat en année incomplète, on compare les heures <strong>réellement effectuées</strong> aux heures <strong>rémunérées</strong> par la mensualisation. Si la salariée a travaillé plus que ce qui a été payé, la différence lui est due. La régularisation ne se fait jamais en sa défaveur.</p>
       <div class="grid">
         <div>
-          <span class="lbl-unite">brut</span>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
           <input type="number" id="g-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -823,12 +823,13 @@ function afficherContrats(){
 
 /* Pré-remplir les simulateurs */
 function utiliserContrat(id, defiler = true){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const r = calculsContrat(c);
+
   const tauxUtil = modeUnite === 'net'
     ? (c.tauxNet ? parseFloat(c.tauxNet) : parseFloat(c.taux) * COEFF_NET).toFixed(2)
     : c.taux;
-  const salaireUtil = modeUnite === 'net'
-    ? (r.salaire * (c.tauxNet ? parseFloat(c.tauxNet) / parseFloat(c.taux) : COEFF_NET))
-    : r.salaire;
 
   // Mensualisation
   g('m-type').value = c.type;

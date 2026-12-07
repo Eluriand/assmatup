@@ -1005,6 +1005,8 @@ fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
       TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE;
     }
     if (cfg && cfg.coeff_net) COEFF_NET = parseFloat(cfg.coeff_net);
+	if (cfg && cfg.coeff_net) COEFF_NET = parseFloat(cfg.coeff_net);
+    if (cfg && cfg.reduc_hc)  g('h-reduc').value = parseFloat(cfg.reduc_hc);
   })
   .catch(() => {});
 

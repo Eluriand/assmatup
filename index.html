@@ -1096,6 +1096,7 @@ function calcAbsence(){
   const salaire = val('a-salaire'), abs = val('a-absence'), prevues = val('a-prevues');
   if (!salaire || !abs || !prevues) return erreur('r-absence', 'Merci de remplir tous les champs.');
   if (abs > prevues) return erreur('r-absence', 'Les heures d\'absence ne peuvent pas dépasser les heures prévues dans le mois.');
+  const retenue = salaire * abs / prevues;
   const reste = salaire - retenue;
   const resteBrut = modeUnite === 'net' ? reste / COEFF_NET : reste;
   const resteNet  = modeUnite === 'net' ? reste : reste * COEFF_NET;
@@ -1167,8 +1168,8 @@ function calcCP(){
     ${conclusion}
     <ul>
       <li>Jours retenus : ${jours} jours ouvrables</li>
-      <li>Maintien de salaire : ${jours} j × (${num(heures)} h ÷ 6) × ${num(taux)} € = <strong>${euro(maintien)}</strong></li>
-      <li>Règle du 10 % : ${euro(total)} × 10 % = <strong>${euro(dixPourcent)}</strong></li>
+      <li>Maintien de salaire (${modeUnite}) : ${jours} j × (${num(heures)} h ÷ 6) × ${num(taux)} € = <strong>${euro(maintien)}</strong></li>
+      <li>Règle du 10 % (${modeUnite}) : ${euro(total)} × 10 % = <strong>${euro(dixPourcent)}</strong></li>
       <li>Méthode la plus favorable : <strong>${methode}</strong></li>
     </ul>
     <p class="note">En année incomplète, les modalités de versement (en une fois en juin, lors de la prise principale des congés, ou au fur et à mesure) doivent être prévues au contrat.</p>`);

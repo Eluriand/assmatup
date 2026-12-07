@@ -1012,6 +1012,7 @@ fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
 const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
 const num  = (n, d=2) => n.toLocaleString('fr-FR', {maximumFractionDigits:d});
 const val  = id => parseFloat(document.getElementById(id).value);
+const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
 
 function resBrutNet(v){
   const brut = modeUnite === 'net' ? v / COEFF_NET : v;

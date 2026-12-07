@@ -179,10 +179,24 @@
   .unite-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
   .res-duo{display:flex;gap:28px;flex-wrap:wrap;margin:8px 0 4px}
   .res-duo small{display:block;font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase}
+  
+  /* Export PDF des simulateurs */
+  #print-simu{display:none}
+  body:not(.premium) .btn-pdf{display:none}
+  @media print{
+    body.print-simu > *:not(#print-simu){display:none !important}
+    body.print-simu #print-simu{display:block !important;padding:10px;color:#2d3436}
+    #print-simu .entete-pdf{border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+    #print-simu .entete-pdf strong{font-size:1.3rem;color:var(--primary)}
+    #print-simu .result{display:block;margin-top:16px}
+    #print-simu .avert-pdf{margin-top:24px;padding:12px;background:#f8f7ff;border-radius:8px;font-size:.82rem;color:#636e72}
+  }
   </style>
 
 </head>
 <body>
+
+<div id="print-simu"></div>
 
 <!-- Bouton retour à l'accueil -->
 <button class="retour-haut" id="retour-haut" onclick="window.scrollTo({top:0})" title="Haut de page">↑</button>
@@ -1036,13 +1050,48 @@ function setUnite(u){
   if (contratActif) utiliserContrat(contratActif, false);
 }
 
-function afficher(id, html){
+function afficher(id, html, estErreur = false){
   const el = document.getElementById(id);
-  el.innerHTML = html;
+  const btnPdf = estErreur ? '' : `
+    <div class="no-print" style="margin-top:16px">
+      <button type="button" class="btn btn-sm btn-outline btn-pdf" onclick="exporterSimuPDF('${id}')">📄 Exporter ce calcul en PDF</button>
+    </div>`;
+  el.innerHTML = html + btnPdf;
   el.classList.add('show');
 }
 function erreur(id, msg){
-  afficher(id, `<p style="color:var(--warn);font-weight:600">⚠️ ${msg}</p>`);
+  afficher(id, `<p style="color:var(--warn);font-weight:600">⚠️ ${msg}</p>`, true);
+}
+
+function exporterSimuPDF(id){
+  const resEl = document.getElementById(id);
+  const panel = resEl.closest('.panel');
+  const titre = panel ? panel.querySelector('h3').textContent : 'Simulation';
+  const c = contratActif ? lireContrats().find(x => x.id === contratActif) : null;
+  const enfant = c ? `Enfant concerné : <strong>${esc(c.prenom)} ${esc(c.nomEnfant || c.famille || '')}</strong><br>` : '';
+  const dateJour = new Date().toLocaleDateString('fr-FR');
+
+  g('print-simu').innerHTML = `
+    <div class="entete-pdf">
+      <div>
+        <strong>AssMat'Up & Clair</strong>
+        <div style="color:#636e72;font-size:.9rem">Récapitulatif de simulation – CCN IDCC 3239</div>
+      </div>
+      <div style="text-align:right;font-size:.9rem">
+        ${enfant}
+        Édité le ${dateJour}
+      </div>
+    </div>
+    <h2 style="text-align:left;font-size:1.4rem;margin-bottom:6px">${titre}</h2>
+    <div class="result show">${resEl.innerHTML}</div>
+    <div class="avert-pdf">
+      ⚠️ <strong>Document indicatif :</strong> cette simulation est établie à partir des données saisies. Elle ne remplace pas un bulletin de salaire Pajemploi ni un conseil juridique personnalisé.
+    </div>
+  `;
+
+  document.body.classList.add('print-simu');
+  window.onafterprint = () => document.body.classList.remove('print-simu');
+  window.print();
 }
 
 /* ---------- Onglets ---------- */

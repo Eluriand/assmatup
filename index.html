@@ -171,6 +171,12 @@
     .contrat-apercu{margin:0;border:none;padding:0}
     .contrat-doc{border:none;padding:0}
   }
+  
+  /* Sélecteur Brut / Net */
+  .unite-switch{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .unite-switch span{font-weight:600;font-size:.95rem;color:var(--muted)}
+  .unite-btn{background:#fff;border:2px solid #e0dcff;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--text)}
+  .unite-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
   </style>
 
 </head>
@@ -228,7 +234,13 @@
     <p class="subtitle">Choisissez un calcul. Les simulateurs 🔒 sont réservés aux abonnées.</p>
 	<div class="bandeau-actif" id="bandeau-actif"></div>
 
-    <div class="tabs">
+    <div class="unite-switch">
+      <span>Saisie et résultats en :</span>
+      <button type="button" class="unite-btn on" id="btnBrut" onclick="setUnite('brut')">Brut</button>
+      <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net (estimé)</button>
+    </div>
+	
+	<div class="tabs">
       <button class="tab active" data-tab="mensu">Mensualisation</button>
       <button class="tab" data-tab="absence">Absence à déduire</button>
       <button class="tab" data-tab="hc">Heures compl. / majorées <span class="lock">🔒</span></button>
@@ -249,7 +261,7 @@
           </select>
         </div>
         <div>
-          <label>Taux horaire brut (€)</label>
+          <span class="lbl-unite">brut</span>
           <input type="number" id="m-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -272,7 +284,7 @@
       <p class="desc">Calcule la retenue sur salaire pour une absence non rémunérée (ex : maladie de l'enfant justifiée par certificat médical, absence de l'assistante maternelle…). Méthode de la convention collective : salaire mensualisé × heures d'absence ÷ heures qui auraient dû être réellement travaillées dans le mois.</p>
       <div class="grid">
         <div>
-          <label>Salaire mensualisé brut (€)</label>
+          <span class="lbl-unite">brut</span>
           <input type="number" id="a-salaire" step="0.01" placeholder="ex : 780">
         </div>
         <div>
@@ -302,7 +314,7 @@
       <p class="desc">Les heures au-delà du contrat et jusqu'à 45 h par semaine sont des heures <strong>complémentaires</strong>, payées au taux normal. Au-delà de 45 h, ce sont des heures <strong>majorées</strong>, au taux de majoration prévu au contrat.</p>
       <div class="grid">
         <div>
-          <label>Taux horaire brut (€)</label>
+          <span class="lbl-unite">brut</span>
           <input type="number" id="h-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -347,7 +359,7 @@
           </select>
         </div>
         <div>
-          <label>Taux horaire brut (€)</label>
+          <span class="lbl-unite">brut</span>
           <input type="number" id="c-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -360,7 +372,7 @@
           <div class="hint">2,5 jours par mois (ou par période de 4 semaines) d'accueil, 30 jours au maximum, arrondi au jour supérieur</div>
         </div>
         <div>
-          <label>Total brut versé sur la période de référence (€)</label>
+          <span class="lbl-unite">brut</span>
           <input type="number" id="c-total" step="0.01" placeholder="ex : 8400">
           <div class="hint">Salaires, heures complémentaires et majorées, régularisations. Hors indemnités d'entretien, de repas et kilométriques</div>
         </div>
@@ -381,7 +393,7 @@
       <p class="desc">En fin de contrat en année incomplète, on compare les heures <strong>réellement effectuées</strong> aux heures <strong>rémunérées</strong> par la mensualisation. Si la salariée a travaillé plus que ce qui a été payé, la différence lui est due. La régularisation ne se fait jamais en sa défaveur.</p>
       <div class="grid">
         <div>
-          <label>Taux horaire brut (€)</label>
+          <span class="lbl-unite">brut</span>
           <input type="number" id="g-taux" step="0.01" placeholder="ex : 4.50">
         </div>
         <div>
@@ -811,22 +823,25 @@ function afficherContrats(){
 
 /* Pré-remplir les simulateurs */
 function utiliserContrat(id, defiler = true){
-  const c = lireContrats().find(x => x.id === id);
-  if (!c) return;
-  const r = calculsContrat(c);
+  const tauxUtil = modeUnite === 'net'
+    ? (c.tauxNet ? parseFloat(c.tauxNet) : parseFloat(c.taux) * COEFF_NET).toFixed(2)
+    : c.taux;
+  const salaireUtil = modeUnite === 'net'
+    ? (r.salaire * (c.tauxNet ? parseFloat(c.tauxNet) / parseFloat(c.taux) : COEFF_NET))
+    : r.salaire;
 
   // Mensualisation
   g('m-type').value = c.type;
   g('m-type').dispatchEvent(new Event('change'));
-  g('m-taux').value = c.taux; g('m-heures').value = c.heures; g('m-semaines').value = c.semaines || '';
+  g('m-taux').value = tauxUtil; g('m-heures').value = c.heures; g('m-semaines').value = c.semaines || '';
   // Absence
-  g('a-salaire').value = r.salaire.toFixed(2);
+  g('a-salaire').value = salaireUtil.toFixed(2);
   // Heures complémentaires
-  g('h-taux').value = c.taux; g('h-contrat').value = c.heures; g('h-maj').value = c.maj || 10;
+  g('h-taux').value = tauxUtil; g('h-contrat').value = c.heures; g('h-maj').value = c.maj || 10;
   // Congés payés
-  g('c-type').value = c.type; g('c-taux').value = c.taux; g('c-heures').value = c.heures;
+  g('c-type').value = c.type; g('c-taux').value = tauxUtil; g('c-heures').value = c.heures;
   // Régularisation
-  g('g-taux').value = c.taux; g('g-heures').value = c.heures; g('g-semaines').value = c.semaines || '';
+  g('g-taux').value = tauxUtil; g('g-heures').value = c.heures; g('g-semaines').value = c.semaines || '';
 
   contratActif = id;
   localStorage.setItem('contratActif', id);
@@ -973,6 +988,8 @@ function fermerApercu(){
 /* ---------- Paramètres à mettre à jour chaque année ---------- */
 let SMIC_HORAIRE = 11.88;           // Valeur de secours
 let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant
+let COEFF_NET = 0.7812;             // Conversion indicative brut -> net (hors Alsace-Moselle)
+let modeUnite = 'brut';
 
 fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
   .then(r => r.ok ? r.json() : null)
@@ -981,13 +998,28 @@ fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
       SMIC_HORAIRE = parseFloat(cfg.smic_horaire);
       TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE;
     }
+    if (cfg && cfg.coeff_net) COEFF_NET = parseFloat(cfg.coeff_net);
   })
-  .catch(() => {}); // En local (sans serveur), garde la valeur de secours
+  .catch(() => {});
 
 /* ---------- Outils ---------- */
 const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
 const num  = (n, d=2) => n.toLocaleString('fr-FR', {maximumFractionDigits:d});
 const val  = id => parseFloat(document.getElementById(id).value);
+const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
+const equiv = v => modeUnite === 'net'
+  ? `soit env. <strong>${euro(v / COEFF_NET)}</strong> brut`
+  : `soit env. <strong>${euro(v * COEFF_NET)}</strong> net`;
+
+function setUnite(u){
+  modeUnite = u;
+  g('btnBrut').classList.toggle('on', u === 'brut');
+  g('btnNet').classList.toggle('on', u === 'net');
+  document.querySelectorAll('.lbl-unite').forEach(el => el.textContent = u);
+  document.querySelectorAll('.result').forEach(el => el.classList.remove('show'));
+  if (contratActif) utiliserContrat(contratActif, false);
+}
+
 function afficher(id, html){
   const el = document.getElementById(id);
   el.innerHTML = html;
@@ -1027,15 +1059,19 @@ function calcMensu(){
   const salaire = taux * heures * semaines / 12;
 
   let alertes = '';
-  if (taux < TAUX_MIN_ASSMAT) alertes += `<p style="color:var(--warn)">⚠️ Le taux saisi est inférieur au minimum conventionnel indicatif (${euro(TAUX_MIN_ASSMAT)} brut/heure).</p>`;
-  if (heures > 45) alertes += `<p style="color:var(--warn)">⚠️ Au-delà de 45 h par semaine, les heures doivent être majorées.</p>`;
+  const minAffiche = modeUnite === 'net' ? TAUX_MIN_ASSMAT * COEFF_NET : TAUX_MIN_ASSMAT;
+  if (versBrut(taux) < TAUX_MIN_ASSMAT)
+    alertes += `<p style="color:var(--warn)">⚠️ Le taux saisi est inférieur au minimum conventionnel indicatif (${euro(minAffiche)} ${modeUnite}/heure).</p>`;
+  if (heures > 45)
+    alertes += `<p style="color:var(--warn)">⚠️ Au-delà de 45 h par semaine, les heures doivent être majorées.</p>`;
 
   afficher('r-mensu', `
-    <div>Salaire de base mensualisé brut :</div>
+    <div>Salaire de base mensualisé ${modeUnite} :</div>
     <div class="big">${euro(salaire)}</div>
+    <div style="margin-bottom:8px;color:var(--muted)">(${equiv(salaire)} — conversion indicative à ${num(COEFF_NET * 100)} %)</div>
     <ul>
       <li>Calcul : ${num(taux)} € × ${num(heures)} h × ${semaines} semaines ÷ 12</li>
-      <li>Heures mensualisées : <strong>${num(heureMensuFix(heuresMensu))} h / mois</strong></li>
+      <li>Heures mensualisées : <strong>${num(heuresMensu)} h / mois</strong></li>
       ${type === 'complete'
         ? '<li>Année complète : les congés payés sont inclus dans ce salaire.</li>'
         : '<li>Année incomplète : les congés payés seront versés <strong>en plus</strong>.</li>'}
@@ -1043,7 +1079,6 @@ function calcMensu(){
     ${alertes}
     <p class="note">Hors indemnités d'entretien, de repas et kilométriques.</p>`);
 }
-function heureMensuFix(h){ return h; }
 
 /* ---------- 2. Absence à déduire ---------- */
 function calcAbsence(){
@@ -1052,11 +1087,12 @@ function calcAbsence(){
   if (abs > prevues) return erreur('r-absence', 'Les heures d\'absence ne peuvent pas dépasser les heures prévues dans le mois.');
   const retenue = salaire * abs / prevues;
   afficher('r-absence', `
-    <div>Montant à déduire :</div>
+    <div>Montant ${modeUnite} à déduire :</div>
     <div class="big">${euro(retenue)}</div>
+    <div style="margin-bottom:8px;color:var(--muted)">(${equiv(retenue)})</div>
     <ul>
       <li>Calcul : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
-      <li>Salaire de base après déduction : <strong>${euro(salaire - retenue)}</strong></li>
+      <li>Salaire de base après déduction : <strong>${euro(salaire - retenue)}</strong> (${modeUnite})</li>
     </ul>
     <p class="note">Les heures d'absence déduites sont à noter : elles servent lors de la régularisation en année incomplète.</p>`);
 }
@@ -1074,11 +1110,12 @@ function calcHC(){
   const tauxMaj = taux * (1 + maj / 100);
   const mtMaj  = hMaj * tauxMaj;
   const total = mtComp + mtMaj;
-  const gain = total * reduc / 100;
+  const gain = versBrut(total) * reduc / 100;
 
   afficher('r-hc', `
-    <div>Montant brut à ajouter au salaire :</div>
+    <div>Montant ${modeUnite} à ajouter au salaire :</div>
     <div class="big">${euro(total)}</div>
+    <div style="margin-bottom:8px;color:var(--muted)">(${equiv(total)})</div>
     <ul>
       <li>Heures complémentaires (jusqu'à 45 h) : ${num(hComp)} h × ${num(taux)} € = <strong>${euro(mtComp)}</strong></li>
       <li>Heures majorées (au-delà de 45 h) : ${num(hMaj)} h × ${num(tauxMaj)} € = <strong>${euro(mtMaj)}</strong></li>
@@ -1096,8 +1133,6 @@ function calcCP(){
   if (!taux || !heures || !jours || !total) return erreur('r-cp', 'Merci de remplir tous les champs.');
   jours = Math.min(30, Math.ceil(jours));
 
-  // Maintien : salaire qu'elle aurait perçu pendant ses congés
-  // (1 jour ouvrable = 1/6 de semaine)
   const maintien = jours * (heures / 6) * taux;
   const dixPourcent = total * 0.10;
   const meilleur = Math.max(maintien, dixPourcent);
@@ -1106,13 +1141,15 @@ function calcCP(){
   let conclusion;
   if (type === 'incomplete'){
     conclusion = `
-      <div>Indemnité de congés payés à verser :</div>
-      <div class="big">${euro(meilleur)}</div>`;
+      <div>Indemnité de congés payés (${modeUnite}) à verser :</div>
+      <div class="big">${euro(meilleur)}</div>
+      <div style="margin-bottom:8px;color:var(--muted)">(${equiv(meilleur)})</div>`;
   } else {
     const diff = Math.max(0, dixPourcent - maintien);
     conclusion = diff > 0
-      ? `<div>Les CP sont inclus dans la mensualisation, mais le 10 % est plus favorable. Complément à verser :</div>
-         <div class="big">${euro(diff)}</div>`
+      ? `<div>Les CP sont inclus dans la mensualisation, mais le 10 % est plus favorable. Complément ${modeUnite} à verser :</div>
+         <div class="big">${euro(diff)}</div>
+         <div style="margin-bottom:8px;color:var(--muted)">(${equiv(diff)})</div>`
       : `<div>Les CP sont inclus dans la mensualisation et le maintien est plus favorable :</div>
          <div class="big">Aucun complément</div>`;
   }
@@ -1148,8 +1185,9 @@ function calcRegul(){
   if (ecart > 0){
     const montant = ecart * taux;
     afficher('r-regul', `
-      <div>Régularisation due à l'assistante maternelle :</div>
+      <div>Régularisation ${modeUnite} due à l'assistante maternelle :</div>
       <div class="big">${euro(montant)}</div>
+      <div style="margin-bottom:8px;color:var(--muted)">(${equiv(montant)})</div>
       ${detail}
       <p>Écart : ${num(ecart)} h × ${num(taux)} € = ${euro(montant)}</p>
       <p class="note">Cette somme s'ajoute au dernier salaire et entre dans la base de calcul des congés payés (10 %) et de l'indemnité de rupture.</p>`);

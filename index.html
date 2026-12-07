@@ -177,6 +177,8 @@
   .unite-switch span{font-weight:600;font-size:.95rem;color:var(--muted)}
   .unite-btn{background:#fff;border:2px solid #e0dcff;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--text)}
   .unite-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .res-duo{display:flex;gap:28px;flex-wrap:wrap;margin:8px 0 4px}
+  .res-duo small{display:block;font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase}
   </style>
 
 </head>
@@ -1008,9 +1010,18 @@ const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
 const num  = (n, d=2) => n.toLocaleString('fr-FR', {maximumFractionDigits:d});
 const val  = id => parseFloat(document.getElementById(id).value);
 const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
-const equiv = v => modeUnite === 'net'
-  ? `soit env. <strong>${euro(v / COEFF_NET)}</strong> brut`
-  : `soit env. <strong>${euro(v * COEFF_NET)}</strong> net`;
+const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
+
+function resBrutNet(v){
+  const brut = modeUnite === 'net' ? v / COEFF_NET : v;
+  const net  = modeUnite === 'net' ? v : v * COEFF_NET;
+  return `
+    <div class="res-duo">
+      <div><small>Net (estimé)</small><div class="big">${euro(net)}</div></div>
+      <div><small>Brut</small><div class="big">${euro(brut)}</div></div>
+    </div>
+    <div class="note" style="margin:0 0 10px">Conversion indicative à ${num(COEFF_NET * 100)} % (hors Alsace-Moselle).</div>`;
+}
 
 function setUnite(u){
   modeUnite = u;
@@ -1067,11 +1078,10 @@ function calcMensu(){
     alertes += `<p style="color:var(--warn)">⚠️ Au-delà de 45 h par semaine, les heures doivent être majorées.</p>`;
 
   afficher('r-mensu', `
-    <div>Salaire de base mensualisé ${modeUnite} :</div>
-    <div class="big">${euro(salaire)}</div>
-    <div style="margin-bottom:8px;color:var(--muted)">(${equiv(salaire)} — conversion indicative à ${num(COEFF_NET * 100)} %)</div>
+    <div>Salaire de base mensualisé :</div>
+    ${resBrutNet(salaire)}
     <ul>
-      <li>Calcul : ${num(taux)} € × ${num(heures)} h × ${semaines} semaines ÷ 12</li>
+      <li>Calcul (${modeUnite}) : ${num(taux)} € × ${num(heures)} h × ${semaines} semaines ÷ 12</li>
       <li>Heures mensualisées : <strong>${num(heuresMensu)} h / mois</strong></li>
       ${type === 'complete'
         ? '<li>Année complète : les congés payés sont inclus dans ce salaire.</li>'
@@ -1086,14 +1096,15 @@ function calcAbsence(){
   const salaire = val('a-salaire'), abs = val('a-absence'), prevues = val('a-prevues');
   if (!salaire || !abs || !prevues) return erreur('r-absence', 'Merci de remplir tous les champs.');
   if (abs > prevues) return erreur('r-absence', 'Les heures d\'absence ne peuvent pas dépasser les heures prévues dans le mois.');
-  const retenue = salaire * abs / prevues;
+  const reste = salaire - retenue;
+  const resteBrut = modeUnite === 'net' ? reste / COEFF_NET : reste;
+  const resteNet  = modeUnite === 'net' ? reste : reste * COEFF_NET;
   afficher('r-absence', `
-    <div>Montant ${modeUnite} à déduire :</div>
-    <div class="big">${euro(retenue)}</div>
-    <div style="margin-bottom:8px;color:var(--muted)">(${equiv(retenue)})</div>
+    <div>Montant à déduire :</div>
+    ${resBrutNet(retenue)}
     <ul>
-      <li>Calcul : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
-      <li>Salaire de base après déduction : <strong>${euro(salaire - retenue)}</strong> (${modeUnite})</li>
+      <li>Calcul (${modeUnite}) : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
+      <li>Salaire de base après déduction : <strong>${euro(resteNet)} net</strong> / <strong>${euro(resteBrut)} brut</strong></li>
     </ul>
     <p class="note">Les heures d'absence déduites sont à noter : elles servent lors de la régularisation en année incomplète.</p>`);
 }
@@ -1114,12 +1125,11 @@ function calcHC(){
   const gain = versBrut(total) * reduc / 100;
 
   afficher('r-hc', `
-    <div>Montant ${modeUnite} à ajouter au salaire :</div>
-    <div class="big">${euro(total)}</div>
-    <div style="margin-bottom:8px;color:var(--muted)">(${equiv(total)})</div>
+    <div>Montant à ajouter au salaire :</div>
+    ${resBrutNet(total)}
     <ul>
-      <li>Heures complémentaires (jusqu'à 45 h) : ${num(hComp)} h × ${num(taux)} € = <strong>${euro(mtComp)}</strong></li>
-      <li>Heures majorées (au-delà de 45 h) : ${num(hMaj)} h × ${num(tauxMaj)} € = <strong>${euro(mtMaj)}</strong></li>
+      <li>Heures complémentaires (jusqu'à 45 h) : ${num(hComp)} h × ${num(taux)} € = <strong>${euro(mtComp)}</strong> (${modeUnite})</li>
+      <li>Heures majorées (au-delà de 45 h) : ${num(hMaj)} h × ${num(tauxMaj)} € = <strong>${euro(mtMaj)}</strong> (${modeUnite})</li>
       <li>Réduction estimée des cotisations salariales : <strong>${euro(gain)}</strong> de net en plus</li>
     </ul>
     <p class="note">Ces heures bénéficient aussi d'une exonération d'impôt sur le revenu, dans la limite annuelle fixée par la loi. Si les heures « en plus » deviennent régulières, un avenant au contrat est conseillé.</p>`);
@@ -1142,15 +1152,13 @@ function calcCP(){
   let conclusion;
   if (type === 'incomplete'){
     conclusion = `
-      <div>Indemnité de congés payés (${modeUnite}) à verser :</div>
-      <div class="big">${euro(meilleur)}</div>
-      <div style="margin-bottom:8px;color:var(--muted)">(${equiv(meilleur)})</div>`;
+      <div>Indemnité de congés payés à verser :</div>
+      ${resBrutNet(meilleur)}`;
   } else {
     const diff = Math.max(0, dixPourcent - maintien);
     conclusion = diff > 0
-      ? `<div>Les CP sont inclus dans la mensualisation, mais le 10 % est plus favorable. Complément ${modeUnite} à verser :</div>
-         <div class="big">${euro(diff)}</div>
-         <div style="margin-bottom:8px;color:var(--muted)">(${equiv(diff)})</div>`
+      ? `<div>Les CP sont inclus dans la mensualisation, mais le 10 % est plus favorable. Complément à verser :</div>
+         ${resBrutNet(diff)}`
       : `<div>Les CP sont inclus dans la mensualisation et le maintien est plus favorable :</div>
          <div class="big">Aucun complément</div>`;
   }
@@ -1186,11 +1194,10 @@ function calcRegul(){
   if (ecart > 0){
     const montant = ecart * taux;
     afficher('r-regul', `
-      <div>Régularisation ${modeUnite} due à l'assistante maternelle :</div>
-      <div class="big">${euro(montant)}</div>
-      <div style="margin-bottom:8px;color:var(--muted)">(${equiv(montant)})</div>
+      <div>Régularisation due à l'assistante maternelle :</div>
+      ${resBrutNet(montant)}
       ${detail}
-      <p>Écart : ${num(ecart)} h × ${num(taux)} € = ${euro(montant)}</p>
+      <p>Écart (${modeUnite}) : ${num(ecart)} h × ${num(taux)} € = ${euro(montant)}</p>
       <p class="note">Cette somme s'ajoute au dernier salaire et entre dans la base de calcul des congés payés (10 %) et de l'indemnité de rupture.</p>`);
   } else {
     afficher('r-regul', `

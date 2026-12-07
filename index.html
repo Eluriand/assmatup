@@ -971,8 +971,18 @@ function fermerApercu(){
 }
 
 /* ---------- Paramètres à mettre à jour chaque année ---------- */
-const SMIC_HORAIRE = 11.88;           // SMIC horaire brut (valeur à vérifier)
-const TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant
+let SMIC_HORAIRE = 11.88;           // Valeur de secours
+let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant
+
+fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : null)
+  .then(cfg => {
+    if (cfg && cfg.smic_horaire) {
+      SMIC_HORAIRE = parseFloat(cfg.smic_horaire);
+      TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE;
+    }
+  })
+  .catch(() => {}); // En local (sans serveur), garde la valeur de secours
 
 /* ---------- Outils ---------- */
 const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});

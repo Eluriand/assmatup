@@ -832,6 +832,9 @@ function utiliserContrat(id, defiler = true){
   const tauxUtil = modeUnite === 'net'
     ? (c.tauxNet ? parseFloat(c.tauxNet) : parseFloat(c.taux) * COEFF_NET).toFixed(2)
     : c.taux;
+  const salaireUtil = modeUnite === 'net'
+    ? (r.salaire * (c.tauxNet ? parseFloat(c.tauxNet) / parseFloat(c.taux) : COEFF_NET))
+    : r.salaire;
 
   // Mensualisation
   g('m-type').value = c.type;
@@ -1009,8 +1012,6 @@ fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
 const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
 const num  = (n, d=2) => n.toLocaleString('fr-FR', {maximumFractionDigits:d});
 const val  = id => parseFloat(document.getElementById(id).value);
-const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
-const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
 
 function resBrutNet(v){
   const brut = modeUnite === 'net' ? v / COEFF_NET : v;

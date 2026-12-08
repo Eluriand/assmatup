@@ -192,6 +192,20 @@
     #print-simu .result{display:block;margin-top:16px}
     #print-simu .avert-pdf{margin-top:24px;padding:12px;background:#f8f7ff;border-radius:8px;font-size:.82rem;color:#636e72}
   }
+  
+  /* Mise en page du modèle de contrat */
+  .contrat-entete{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b4d3e;padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .contrat-doc table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:.88rem}
+  .contrat-doc th{background:#1b4d3e;color:#fff;text-align:left;padding:7px 9px}
+  .contrat-doc td{border:1px solid #dfe6e9;padding:7px 9px;vertical-align:top}
+  .contrat-doc .encadre-info{background:#f0f7f4;border-left:4px solid #1b4d3e;padding:10px 14px;margin:12px 0;font-size:.88rem}
+  @media print{
+    @page{size:A4 portrait;margin:15mm}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .saut-page{page-break-before:always}
+    .contrat-doc table,.contrat-doc .encadre-info{page-break-inside:avoid}
+  }
+  
   </style>
 
 </head>
@@ -889,114 +903,89 @@ function champ(v){
   return v ? esc(v) : '________________________';
 }
 
-function voirContrat(id){
+async function voirContrat(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
+
+  let modele;
+  try {
+    const rep = await fetch('modele-contrat.html?v=' + Date.now(), { cache: 'no-store' });
+    if (!rep.ok) throw new Error();
+    modele = await rep.text();
+  } catch (e) {
+    return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub).");
+  }
+
   const r = calculsContrat(c);
-  const ratioNet = (c.taux && c.tauxNet) ? (parseFloat(c.tauxNet) / parseFloat(c.taux)) : null;
-  const salaireNetEstime = ratioNet ? euro(r.salaire * ratioNet) : '________________________';
+  const ratioNet = (c.taux && c.tauxNet) ? (parseFloat(c.tauxNet) / parseFloat(c.taux)) : COEFF_NET;
+  const salaireNet = euro(r.salaire * ratioNet);
   const tauxMajBrut = parseFloat(c.taux) * (1 + parseFloat(c.maj || 10) / 100);
   const adresseEmp = [c.adresseEmployeur, c.cpEmployeur, c.villeEmployeur].filter(Boolean).join(' ');
   const adresseAss = [c.adresseAssmat, c.cpAssmat, c.villeAssmat].filter(Boolean).join(' ');
 
+  const vars = {
+    employeur: champ(c.employeur),
+    adresse_employeur: champ(adresseEmp),
+    tel_employeur: champ(c.telephoneEmployeur),
+    email_employeur: champ(c.emailEmployeur),
+    num_pajemploi: champ(c.numPajemploi),
+    assmat: champ(c.assmat),
+    lieu_accueil: champ(c.lieuAccueil || adresseAss),
+    agrement: champ(c.agrement),
+    date_agrement: fmtDate(c.dateAgrement),
+    tel_assmat: champ(c.telephoneAssmat),
+    email_assmat: champ(c.emailAssmat),
+    assurance_rc: champ(c.assuranceRC),
+    assurance_auto: champ(c.assuranceAuto),
+    enfant_complet: esc(c.prenom + ' ' + (c.nomEnfant || c.famille || '')).trim(),
+    naissance_enfant: fmtDate(c.naissanceEnfant),
+    debut: fmtDate(c.debut),
+    essai: champ(c.essai || 'À définir selon CCN'),
+    adaptation: c.adaptation ? esc(c.adaptation).replace(/\n/g, '<br>') : 'Aucune période d\'adaptation prévue.',
+    type_lieu: champ(c.typeLieu),
+    coche_complete: c.type === 'complete' ? '☑' : '☐',
+    coche_incomplete: c.type === 'incomplete' ? '☑' : '☐',
+    semaines_prog: c.type === 'incomplete' ? esc(c.semaines) : '____',
+    heures_sem: num(+c.heures),
+    jours_sem: c.joursSemaine ? esc(c.joursSemaine) : '____',
+    planning: c.planning ? esc(c.planning).replace(/\n/g, '<br>') : '________________________',
+    semaines_non_accueil: c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : '________________________',
+    delai_prevenance: champ(c.delaiPrevenance),
+    taux_brut: euro(+c.taux),
+    taux_net: c.tauxNet ? euro(+c.tauxNet) : euro(+c.taux * COEFF_NET),
+    maj_pct: num(+(c.maj || 10)),
+    taux_maj_brut: euro(tauxMajBrut),
+    calcul_option_a: c.type === 'complete'
+      ? `${euro(+c.taux)} × ${num(+c.heures)} h × 52 ÷ 12 = <strong>${euro(r.salaire)} brut/mois</strong><br>(soit env. <strong>${salaireNet} net</strong>)`
+      : '____ € × ____ h × 52 ÷ 12 = ____ € brut/mois',
+    calcul_option_b: c.type === 'incomplete'
+      ? `${euro(+c.taux)} × ${num(+c.heures)} h × ${esc(c.semaines)} sem. ÷ 12 = <strong>${euro(r.salaire)} brut/mois</strong><br>(soit env. <strong>${salaireNet} net</strong>)`
+      : '____ € × ____ h × ____ sem. ÷ 12 = ____ € brut/mois',
+    modalite_cp: esc(c.modaliteCP || 'À préciser'),
+    salaire_mensu_brut: euro(r.salaire),
+    entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
+    repas_par: esc(c.repasPar || "L'assistant(e) maternel(le)"),
+    repas: c.repas ? euro(+c.repas) + ' / repas' : '____ € / repas',
+    km: c.km ? euro(+c.km) + ' / km' : 'Non applicable',
+    date_paiement: champ(c.datePaiement || 'dernier jour du mois'),
+    pajemploi_plus: esc(c.pajemploiPlus || 'Oui'),
+    premier_mai: esc(c.premierMai || 'Chômé (inclus)'),
+    jours_feries: champ(c.joursFeries || 'Aucun'),
+    maj_feries: num(+(c.majFeries || 10)),
+    notes: c.notes ? esc(c.notes).replace(/\n/g, '<br>') : 'Aucune disposition particulière.'
+  };
+
+  const docHtml = modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
+
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
-      <strong>📄 Aperçu du projet de contrat (modèle Urssaf / Pajemploi)</strong>
+      <strong>📄 Aperçu du contrat de travail</strong>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
         <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
       </div>
     </div>
-
-    <div class="contrat-doc">
-      <div class="avert no-print">
-        ⚠️ <strong>Projet indicatif — à relire avant signature :</strong> vérifiez chaque information avec les deux parties au regard de la convention collective IDCC 3239.
-      </div>
-
-      <h3>CONTRAT DE TRAVAIL À DURÉE INDÉTERMINÉE (CDI)</h3>
-      <div class="sous-titre">Assistant maternel agréé – Convention collective nationale IDCC 3239</div>
-
-      <h4>Entre les soussignés</h4>
-      <p><strong>Le particulier employeur :</strong> ${champ(c.employeur)} (nom de naissance : ${champ(c.employeurNaissance)})<br>
-      En qualité de : <strong>${champ(c.qualiteEmployeur)}</strong> · N° Pajemploi : ${champ(c.numPajemploi)}<br>
-      Adresse : ${champ(adresseEmp)}<br>
-      Téléphone : ${champ(c.telephoneEmployeur)} · E-mail : ${champ(c.emailEmployeur)}</p>
-
-      <p><strong>Et l'assistant(e) maternel(le) agréé(e) :</strong> ${champ(c.assmat)} (nom de naissance : ${champ(c.assmatNaissance)})<br>
-      N° de Sécurité sociale : ${champ(c.numSecu)}<br>
-      Adresse : ${champ(adresseAss)}<br>
-      Téléphone : ${champ(c.telephoneAssmat)} · E-mail : ${champ(c.emailAssmat)}<br>
-      Référence de l'agrément : ${champ(c.agrement)} (délivré / renouvelé le ${fmtDate(c.dateAgrement)})<br>
-      Assurance « Responsabilité Civile Professionnelle » : ${champ(c.assuranceRC)}<br>
-      Assurance automobile : ${champ(c.assuranceAuto)}</p>
-
-      <h4>1. Engagement</h4>
-      <p>Ce contrat est régi par les dispositions de la Convention collective nationale de la branche du secteur des particuliers employeurs et de l'emploi à domicile (IDCC 3239), consultable sur <em>www.legifrance.gouv.fr</em>.</p>
-      <p>Institutions compétentes en matière de retraite complémentaire et de prévoyance : <strong>Ircem AGIRC/ARRCO</strong> et <strong>Ircem prévoyance</strong> (261 avenue des Nations-Unies – BP 593 – 59060 ROUBAIX Cedex).</p>
-
-      <h4>2. Lieu de travail et d'accueil de l'enfant</h4>
-      <p>Le lieu de travail et d'accueil de l'enfant est exclusivement fixé : <strong>${champ(c.typeLieu)}</strong>, situé à : <strong>${champ(c.lieuAccueil || adresseAss)}</strong>.</p>
-
-      <h4>3. Date d'effet du contrat, période d'essai et d'adaptation</h4>
-      <p>Le présent contrat est établi pour l'accueil de l'enfant <strong>${esc(c.prenom)} ${esc(c.nomEnfant || c.famille || '')}</strong>, né(e) le ${fmtDate(c.naissanceEnfant)}.</p>
-      <p>Il prend effet à la date de l'embauche, le <strong>${fmtDate(c.debut)}</strong>, pour une durée indéterminée.</p>
-      <p><strong>Période d'essai</strong> (art. 44-1 et 95-1 de la CCN) : ${champ(c.essai || 'Facultative — non prévue / à préciser')}.</p>
-      <p><strong>Période d'adaptation</strong> (art. 94 de la CCN, max. 30 jours calendaires) : ${c.adaptation ? esc(c.adaptation).replace(/\n/g, '<br>') : 'Aucune période d\'adaptation prévue.'}<br>
-      <small>Pendant la période d'adaptation, incluse dans la période d'essai, le salarié est rémunéré sur la base du salaire mensuel du contrat, déduction faite de la rémunération des heures de travail non effectuées.</small></p>
-
-      <h4>4. Durée et horaires d'accueil</h4>
-      <p>${c.type === 'complete'
-        ? `<strong>Cas n° 1 – Accueil sur 52 semaines</strong> (y compris les congés, par période de 12 mois consécutifs) : <strong>${num(+c.heures)} heures / semaine</strong>${c.joursSemaine ? ' sur ' + esc(c.joursSemaine) + ' jours' : ''}.`
-        : `<strong>Cas n° 2 – Accueil sur 46 semaines ou moins</strong> (hors congés) : <strong>${esc(c.semaines)} semaines</strong> programmées sur 12 mois consécutifs, soit <strong>${num(+c.heures)} heures / semaine</strong>${c.joursSemaine ? ' sur ' + esc(c.joursSemaine) + ' jours' : ''}.`}</p>
-      ${c.planning ? `<p><strong>Répartition des jours et horaires habituels :</strong><br>${esc(c.planning).replace(/\n/g, '<br>')}</p>` : ''}
-      ${c.type === 'incomplete' && c.semainesNonAccueil ? `<p><strong>Semaines sans accueil prévues :</strong><br>${esc(c.semainesNonAccueil).replace(/\n/g, '<br>')}</p>` : ''}
-      <p>Délai de prévenance en cas de modification des horaires ou de remise du planning : <strong>${champ(c.delaiPrevenance)}</strong> (au moins 2 mois calendaires si planning variable). La durée maximale de travail est fixée à 48 heures par semaine en moyenne sur 4 mois.</p>
-
-      <h4>5. Rémunération à la date d'embauche et indemnités</h4>
-      <ul>
-        <li><strong>Salaire horaire de base :</strong> ${euro(+c.taux)} brut (net indicatif : ${c.tauxNet ? euro(+c.tauxNet) : '________'})</li>
-        <li><strong>Heures complémentaires</strong> (au-delà de l'horaire contractuel et jusqu'à 45 h/sem) : rémunérées au taux horaire normal (sauf majoration écrite).</li>
-        <li><strong>Heures majorées</strong> (au-delà de 45 h/sem) : majoration de <strong>${num(+(c.maj || 10))} %</strong> (minimum 10 %), soit ${euro(tauxMajBrut)} brut/h.</li>
-        <li><strong>Salaire mensuel de base :</strong> ${num(+c.heures)} h × ${r.semaines} semaines ÷ 12 = <strong>${num(r.heuresMensu)} h/mois</strong>, soit <strong>${euro(r.salaire)} brut</strong> (net indicatif : ${salaireNetEstime}).</li>
-      </ul>
-      ${c.type === 'incomplete' ? '<p><em>Régularisation prévisionnelle :</em> réalisée chaque année à la date anniversaire du contrat par comparaison entre les salaires mensualisés versés et les heures réellement effectuées (art. 109-2 de la CCN). Le solde éventuel est réglé en fin de contrat.</p>' : ''}
-      <ul>
-        <li><strong>Indemnité d'entretien :</strong> ${c.entretien ? euro(+c.entretien) + ' / jour d\'accueil' : 'Selon le barème légal en vigueur (min. 2,65 €/jour et 90 % du MG pour 9 h)'}</li>
-        <li><strong>Frais de repas :</strong> fournis par <strong>${esc(c.repasPar || "L'assistant(e) maternel(le)")}</strong> sur une base de ${c.repas ? euro(+c.repas) + ' / repas' : '________ € / repas'}</li>
-        <li><strong>Frais de déplacement :</strong> ${c.km ? euro(+c.km) + ' / km' : 'Non applicable / barème en vigueur'}</li>
-      </ul>
-      <p><strong>Indemnité de fin de contrat :</strong> en cas de retrait d'enfant après au moins 9 mois d'ancienneté, indemnité égale à 1/80<sup>e</sup> du total des salaires bruts perçus (hors indemnités d'entretien, de repas et kilométriques).</p>
-      <p><strong>Paiement du salaire :</strong> versé le <strong>${champ(c.datePaiement || 'dernier jour du mois')}</strong>. Recours au dispositif Pajemploi+ : <strong>${esc(c.pajemploiPlus || 'Oui')}</strong>.</p>
-
-      <h4>6. Repos hebdomadaire</h4>
-      <p>Repos hebdomadaire fixé au : <strong>${champ(c.repos || 'Dimanche')}</strong> (auquel s'ajoute le repos quotidien de 11 heures). En cas d'accueil exceptionnel avec accord écrit du salarié : <strong>${esc(c.reposExceptionnel || 'Rémunéré, majoré de 25 %')}</strong>.</p>
-
-      <h4>7. Jours fériés</h4>
-      <p><strong>1<sup>er</sup> mai :</strong> ${esc(c.premierMai || 'Chômé (inclus dans la mensualisation)')}.</p>
-      <p><strong>Jours fériés ordinaires travaillés :</strong> ${champ(c.joursFeries || 'Aucun (chômés)')}. En cas de travail un jour férié ordinaire, majoration de <strong>${num(+(c.majFeries || 10))} %</strong> (minimum 10 %).</p>
-
-      <h4>8. Congés annuels</h4>
-      <p>Les dates des congés annuels sont fixées au plus tard le 1<sup>er</sup> mars de chaque année (4 semaines entre le 1<sup>er</sup> mai et le 31 octobre, et 1 semaine en hiver).</p>
-      <p>${c.type === 'complete'
-        ? '<strong>Cas n° 1 (52 semaines) :</strong> l\'indemnité de congés payés est versée au moment où les congés sont pris, en lieu et place de la rémunération.'
-        : `<strong>Cas n° 2 (46 semaines ou moins) :</strong> l\'indemnité de congés payés calculée au 31 mai s\'ajoute au salaire mensuel de base. Mode de versement choisi : <strong>${esc(c.modaliteCP || 'À préciser')}</strong>.`}</p>
-      <p>Elle est calculée par comparaison entre le maintien de salaire et le 1/10<sup>e</sup> de la rémunération brute de la période de référence (le plus avantageux pour le salarié étant retenu).</p>
-
-      <h4>9. Confidentialité</h4>
-      <p>Les parties s'engagent à conserver confidentielles les informations personnelles transmises dans le cadre de l'exécution du présent contrat.</p>
-
-      <h4>10. Conditions particulières et documents à joindre</h4>
-      <p>${c.notes ? esc(c.notes).replace(/\n/g, '<br>') : 'Aucune condition particulière ajoutée.'}</p>
-      <p><small>Documents à joindre au contrat de travail : voir article 90-4 de la convention collective (www.legifrance.gouv.fr).</small></p>
-
-      <p style="margin-top:20px"><em>Le présent contrat est établi en deux exemplaires originaux. Ce modèle présente une valeur indicative et non conventionnelle.</em></p>
-      <p>Fait à ________________________, le ____ / ____ / ________.</p>
-
-      <div class="signatures">
-        <div><strong>Signature du particulier employeur</strong><br><small>(Précédée de « Lu et approuvé »)</small></div>
-        <div><strong>Signature de l'assistant(e) maternel(le)</strong><br><small>(Précédée de « Lu et approuvé »)</small></div>
-      </div>
-    </div>
+    <div class="contrat-doc">${docHtml}</div>
   `;
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});

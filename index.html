@@ -274,6 +274,12 @@
   .avis-bar-fill{height:100%;background:#f1c40f;border-radius:999px}
   .avis-bar-nb{width:32px;text-align:right;color:var(--muted);font-size:.85rem}
   
+  /* Filtre cliquable sur les barres d'avis */
+  .avis-bar-row{cursor:pointer;padding:4px 8px;border-radius:8px;transition:.15s}
+  .avis-bar-row:hover{background:#f8f7ff}
+  .avis-bar-row.actif{background:#ebe7ff;outline:2px solid var(--primary)}
+  .avis-filtre-info{text-align:center;margin-bottom:20px;font-size:.95rem;color:var(--muted)}
+  
   </style>
 
 </head>
@@ -1746,30 +1752,39 @@ document.querySelectorAll('nav ul a').forEach(a => {
 /* ========== AVIS UTILISATRICES ========== */
 const URL_AVIS = 'https://script.google.com/macros/s/AKfycbyawo07ThW8rDJZ9LNdWL1insIGhHNhjO9yM8UWgUeiReLzSooH_8irOSU5XUNqgaRXNA/exec';
 let noteAvis = 5;
+let avisCharges = [];
+let filtreNoteAvis = null;
 
 function setNoteAvis(n){
   noteAvis = n;
   document.querySelectorAll('#avis-etoiles span').forEach((s, i) => s.classList.toggle('on', i < n));
 }
 
+function filtrerAvis(n){
+  filtreNoteAvis = (filtreNoteAvis === n) ? null : n;
+  rendreAvis();
+}
+
 async function afficherAvis(){
-  let enLigne = [];
   try {
     const r = await fetch(URL_AVIS);
-    if (r.ok) enLigne = await r.json();
+    if (r.ok) avisCharges = await r.json();
   } catch(e) {}
+  rendreAvis();
+}
 
-  if (!enLigne.length) {
+function rendreAvis(){
+  if (!avisCharges.length) {
     g('avis-resume').innerHTML = '';
     g('avis-liste').innerHTML = `<div class="vide">Aucun avis pour le moment. Soyez la première personne à partager votre retour !</div>`;
     return;
   }
 
-  const total = enLigne.length;
+  const total = avisCharges.length;
   const comptes = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   let somme = 0;
 
-  enLigne.forEach(a => {
+  avisCharges.forEach(a => {
     const n = Math.min(5, Math.max(1, Math.round(Number(a.note) || 5)));
     comptes[n]++;
     somme += n;
@@ -1781,13 +1796,18 @@ async function afficherAvis(){
 
   const barresHtml = [5, 4, 3, 2, 1].map(n => {
     const pct = Math.round((comptes[n] / total) * 100);
+    const actif = filtreNoteAvis === n ? 'actif' : '';
     return `
-      <div class="avis-bar-row">
+      <div class="avis-bar-row ${actif}" onclick="filtrerAvis(${n})" title="Cliquer pour n'afficher que les avis ${n} ★">
         <div class="avis-bar-lbl">${n} <span>★</span></div>
         <div class="avis-bar-track"><div class="avis-bar-fill" style="width:${pct}%"></div></div>
         <div class="avis-bar-nb">${comptes[n]}</div>
       </div>`;
   }).join('');
+
+  const infoFiltre = filtreNoteAvis
+    ? `<div class="avis-filtre-info">Affichage des avis <strong>${filtreNoteAvis} ★</strong> uniquement · <button type="button" class="btn btn-sm btn-outline" onclick="filtrerAvis(${filtreNoteAvis})">Tout afficher (${total})</button></div>`
+    : '';
 
   g('avis-resume').innerHTML = `
     <div class="avis-resume">
@@ -1797,15 +1817,27 @@ async function afficherAvis(){
         <div class="total">Basé sur ${total} avis</div>
       </div>
       <div class="avis-bars">${barresHtml}</div>
-    </div>`;
-
-  g('avis-liste').innerHTML = enLigne.map(a => `
-    <div class="avis-card">
-      <div class="etoiles">${'★'.repeat(a.note)}${'☆'.repeat(5 - a.note)}</div>
-      <p>« ${esc(a.msg)} »</p>
-      <div class="auteur">${esc(a.nom)} · <span style="font-weight:400;color:var(--muted)">${esc(a.role)}</span></div>
     </div>
-  `).join('');
+    ${infoFiltre}`;
+
+  const affiches = filtreNoteAvis
+    ? avisCharges.filter(a => Math.min(5, Math.max(1, Math.round(Number(a.note) || 5))) === filtreNoteAvis)
+    : avisCharges;
+
+  if (!affiches.length) {
+    g('avis-liste').innerHTML = `<div class="vide">Aucun avis avec ${filtreNoteAvis} ★ pour le moment.</div>`;
+    return;
+  }
+
+  g('avis-liste').innerHTML = affiches.map(a => {
+    const note = Math.min(5, Math.max(1, Math.round(Number(a.note) || 5)));
+    return `
+      <div class="avis-card">
+        <div class="etoiles">${'★'.repeat(note)}${'☆'.repeat(5 - note)}</div>
+        <p>« ${esc(a.msg)} »</p>
+        <div class="auteur">${esc(a.nom)} · <span style="font-weight:400;color:var(--muted)">${esc(a.role)}</span></div>
+      </div>`;
+  }).join('');
 }
 
 async function envoyerAvis(){

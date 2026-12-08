@@ -1438,6 +1438,11 @@ function naviguer(){
   const section = el ? el.closest('[data-page]') : null;
   const page = section ? section.dataset.page : 'accueil';
 
+  if (page === 'contrats') {
+    fermerApercu();
+    fermerFormContrat();
+  }
+
   // Afficher uniquement les sections de la page demandée
   document.querySelectorAll('section[data-page]').forEach(s =>
     s.classList.toggle('page-active', s.dataset.page === page));
@@ -1468,6 +1473,16 @@ function allerA(id){
 /* ========== INITIALISATION AU CHARGEMENT ========== */
 afficherContrats();
 if (localStorage.getItem('contratActif')) utiliserContrat(localStorage.getItem('contratActif'), false);
+
+document.querySelectorAll('nav ul a').forEach(a => {
+  a.addEventListener('click', () => {
+    if (a.getAttribute('href') === '#contrats') {
+      fermerApercu();
+      fermerFormContrat();
+      window.scrollTo({top:0});
+    }
+  });
+});
 
 window.addEventListener('hashchange', naviguer);
 naviguer();

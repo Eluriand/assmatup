@@ -198,6 +198,7 @@
   <tr><td>Autorisation d'administration de médicaments</td><td>[ ☐ J'autorise / ☐ Je n'autorise pas ] l'assistant(e) maternel(le) à administrer les médicaments prescrits par ordonnance médicale jointe.<br>Signature(s) : ________________________</td></tr>
 </table>
 
+<div class="saut-page"></div>
 <h4>Annexe 2 — Autorité parentale, personnes habilitées et contacts d'urgence</h4>
 <table>
   <tr><th style="width:30%">Catégorie</th><th>Identité complète, lien et coordonnées</th><th>Observations / Pièces</th></tr>
@@ -206,6 +207,7 @@
   <tr><td>Contacts d'urgence</td><td>Priorité 1 : ____________________ Tél. : ____________<br>Priorité 2 : ____________________ Tél. : ____________<br><small>Samu : 15 | Pompiers : 18 | Urgence européen : 112</small></td><td>À joindre si les parents sont injoignables.</td></tr>
 </table>
 
+<div class="saut-page"></div>
 <h4>Annexe 3 — Modes de déplacement avec l'enfant</h4>
 <ul>
   <li><strong>Déplacements à pied :</strong> [ ☐ Autorisé ] (poussette, marche accompagnée, portage physiologique).</li>
@@ -213,6 +215,7 @@
   <li><strong>Transports en commun :</strong> [ ☐ Autorisé / ☐ Non autorisé ] (bus, tramway, train).</li>
 </ul>
 
+<div class="saut-page"></div>
 <h4>Annexe 4 — Autorisation relative au droit à l'image</h4>
 <ul>
   <li><strong>Remise exclusive aux parents employeurs :</strong> [ ☐ Autorisé / ☐ Refusé ] — photos/vidéos envoyées uniquement aux parents (cahier de vie, suivi de journée).</li>
@@ -228,6 +231,7 @@
   <tr><td>Année 3 : ___/___/___</td><td>____ h</td><td>____ h</td><td>____ h | ______ €</td><td>Emp. : _____ / Ass. mat. : _____</td></tr>
 </table>
 
+<div class="saut-page"></div>
 <h4>Annexe 6 — Déclaration annuelle des dates de congés payés (avant le 1er mars)</h4>
 <table>
   <tr><th>Période / Type de congés</th><th>Date de début</th><th>Date de fin</th><th>Jours / Semaines</th><th>Validation / Signature</th></tr>
@@ -236,6 +240,7 @@
   <tr><td>Autres congés convenus</td><td>___/___/202__</td><td>___/___/202__</td><td>____ j / ____ sem.</td><td>____________________</td></tr>
 </table>
 
+<div class="saut-page"></div>
 <h4>Annexe 7 — Relevé mensuel récapitulatif et aide à la déclaration Pajemploi</h4>
 <p><small>Enfant : <strong>{{enfant_complet}}</strong> — À remettre en fin de mois avant la déclaration Pajemploi, puis à retourner signé.</small></p>
 <table>

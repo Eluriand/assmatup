@@ -1586,11 +1586,6 @@ document.querySelectorAll('nav ul a').forEach(a => {
 
 /* ========== AVIS UTILISATRICES ========== */
 const URL_AVIS = 'https://script.google.com/macros/s/AKfycbyawo07ThW8rDJZ9LNdWL1insIGhHNhjO9yM8UWgUeiReLzSooH_8irOSU5XUNqgaRXNA/exec';
-const AVIS_EXEMPLES = [
-  { nom: 'Sandrine M.', role: 'Assistante maternelle', note: 5, msg: 'Enfin des calculs clairs que je peux montrer directement aux parents pour leur expliquer la mensualisation !' },
-  { nom: 'Julie & Thomas', role: 'Parents employeurs', note: 5, msg: 'Le projet de contrat et le relevé mensuel Annexe 7 nous font gagner un temps fou chaque mois avant Pajemploi.' },
-  { nom: 'Nadia L.', role: 'Assistante maternelle', note: 5, msg: 'Très pratique de pouvoir saisir en net et d\'avoir tout de suite l\'équivalent en brut.' }
-];
 let noteAvis = 5;
 
 function setNoteAvis(n){
@@ -1604,8 +1599,13 @@ async function afficherAvis(){
     const r = await fetch(URL_AVIS);
     if (r.ok) enLigne = await r.json();
   } catch(e) {}
-  const tous = [...enLigne, ...AVIS_EXEMPLES];
-  g('avis-liste').innerHTML = tous.map(a => `
+
+  if (!enLigne.length) {
+    g('avis-liste').innerHTML = `<div class="vide">Aucun avis pour le moment. Soyez la première personne à partager votre retour !</div>`;
+    return;
+  }
+
+  g('avis-liste').innerHTML = enLigne.map(a => `
     <div class="avis-card">
       <div class="etoiles">${'★'.repeat(a.note)}${'☆'.repeat(5 - a.note)}</div>
       <p>« ${esc(a.msg)} »</p>

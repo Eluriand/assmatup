@@ -540,6 +540,7 @@
           <div><label for="k-assmat">Nom et prénom</label><input type="text" id="k-assmat"></div>
           <div><label for="k-agrement">Référence de l'agrément</label><input type="text" id="k-agrement"></div>
           <div><label for="k-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="k-dateAgrement"></div>
+		  <div><label for="k-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="k-capacite" min="1" max="4" placeholder="ex : 4"></div>
           <div><label for="k-assuranceRC">Assurance RC Pro (compagnie + n° police)</label><input type="text" id="k-assuranceRC" placeholder="ex : AXA – Police n°..."></div>
           <div><label for="k-assuranceAuto">Assurance auto (compagnie + n° police)</label><input type="text" id="k-assuranceAuto" placeholder="Si transport de l'enfant"></div>
           <div><label for="k-adresseAssmat">Adresse</label><input type="text" id="k-adresseAssmat"></div>
@@ -806,7 +807,7 @@ const CHAMPS = [
   'heures', 'joursSemaine', 'semaines', 'tauxNet', 'taux', 'maj',
   'employeur', 'numPajemploi', 'adresseEmployeur', 'cpEmployeur', 'villeEmployeur', 'telephoneEmployeur', 'emailEmployeur',
   'employeur2', 'adresseEmployeur2', 'telephoneEmployeur2', 'emailEmployeur2',
-  'assmat', 'agrement', 'dateAgrement', 'assuranceRC', 'assuranceAuto',
+  'assmat', 'agrement', 'dateAgrement', 'capacite' , 'assuranceRC', 'assuranceAuto',
   'adresseAssmat', 'cpAssmat', 'villeAssmat', 'telephoneAssmat', 'emailAssmat', 'typeLieu', 'lieuAccueil',
   'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation',
   'delaiPrevenance', 'depassementAccord', 'remplacementAccord', 'planning', 'semainesNonAccueil',
@@ -1056,6 +1057,7 @@ async function voirContrat(id){
     lieu_accueil: champ(c.lieuAccueil || adresseAss),
     agrement: champ(c.agrement),
     date_agrement: fmtDate(c.dateAgrement),
+	capacite: c.capacite ? esc(c.capacite) : '____',
     tel_assmat: champ(c.telephoneAssmat),
     email_assmat: champ(c.emailAssmat),
     assurance_rc: champ(c.assuranceRC),

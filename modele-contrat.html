@@ -55,9 +55,9 @@
   </tr>
   <tr>
     <td><strong>Particulier employeur 2</strong><br><small>(Le cas échéant)</small></td>
-    <td>Nom / Prénom : ________________________<br>
-    Adresse : ________________________________________________<br>
-    Téléphone : ________________ · Courriel : ________________________</td>
+    <td>Nom / Prénom : <strong>{{employeur2}}</strong><br>
+    Adresse : {{adresse_employeur2}}<br>
+    Téléphone : {{tel_employeur2}} · Courriel : {{email_employeur2}}</td>
   </tr>
   <tr>
     <td><strong>Assistant(e) maternel(le)</strong></td>
@@ -75,9 +75,9 @@
 
 <h4>Article 2 — Nature du contrat, prise d'effet et période d'essai</h4>
 <ul>
-  <li><strong>Nature et prise d'effet :</strong> CDI prenant effet le <strong>{{debut}}</strong> (premier jour d'accueil effectif : ____ / ____ / ________).</li>
+  <li><strong>Nature et prise d'effet :</strong> CDI prenant effet le <strong>{{debut}}</strong> (premier jour d'accueil effectif : <strong>{{premier_jour}}</strong>).</li>
   <li><strong>Durée de la période d'essai :</strong> {{essai}} (dans les limites de la CCN IDCC 3239 : max. 2 mois si 4 j/sem ou plus, 3 mois si moins de 4 j/sem).<br>
-  [ ☐ Période réduite à ______ / ☐ Absence de période d'essai / ☐ Selon règles de la CCN ].</li>
+  [ {{coche_essai_reduite}} Période d'essai réduite à {{essai_duree_reduite}} / {{coche_essai_aucune}} Absence de période d'essai / {{coche_essai_ccn}} Selon règles de la CCN ].</li>
   <li><strong>Temps d'évaluation :</strong> à la demande d'une partie, un point d'étape est organisé à mi-parcours.</li>
   <li><strong>Rupture en période d'essai :</strong> libre sous réserve du respect des délais de prévenance prévus par la CCN.</li>
 </ul>
@@ -86,25 +86,21 @@
 <p>Modalités convenues : {{adaptation}}</p>
 <table>
   <tr><th>Jour</th><th>Date</th><th>Horaires prévus</th><th>Présence / Modalités</th><th>Rémunération / Indemnités</th></tr>
-  <tr><td>Jour 1</td><td>___/___/___</td><td>De ___h___ à ___h___</td><td>Avec parent / seul(e)</td><td>Selon contrat / heures effectuées</td></tr>
-  <tr><td>Jour 2</td><td>___/___/___</td><td>De ___h___ à ___h___</td><td>________________</td><td>Selon contrat / heures effectuées</td></tr>
-  <tr><td>Jour 3</td><td>___/___/___</td><td>De ___h___ à ___h___</td><td>________________</td><td>Selon contrat / heures effectuées</td></tr>
-  <tr><td>Jour 4</td><td>___/___/___</td><td>De ___h___ à ___h___</td><td>________________</td><td>Selon contrat / heures effectuées</td></tr>
-  <tr><td>Jour 5</td><td>___/___/___</td><td>De ___h___ à ___h___</td><td>________________</td><td>Selon contrat / heures effectuées</td></tr>
+  {{lignes_adaptation}}
 </table>
 <div class="encadre-info">
   <strong>Indemnité d'entretien pendant l'adaptation :</strong><br>
-  [ ☐ ] Minimum légal (ou ______ €) jusqu'à ____ h/jour, puis contrat au-delà ·
-  [ ☐ ] Minimum conventionnel (2,65 € ou ______ €) ·
-  [ ☐ ] Proratisation à l'heure (______ €/h) ·
-  [ ☐ ] Selon conditions du contrat dès le 1er jour ·
-  [ ☐ ] Autre : ________________________
+  [ {{coche_adapt_legal}} ] Minimum légal (ou montant convenu : {{adapt_precision}}) jusqu'à ____ h/jour, puis contrat au-delà ;<br>
+  [ {{coche_adapt_conv}} ] Minimum conventionnel (2,65 € ou barème en vigueur : {{adapt_precision}}) ;<br>
+  [ {{coche_adapt_prorata}} ] Au prorata de l'heure ({{adapt_precision}}) ;<br>
+  [ {{coche_adapt_contrat}} ] Selon les conditions prévues au contrat dès le premier jour ;<br>
+  [ {{coche_adapt_autre}} ] Autre modalité convenue : {{adapt_precision}}
 </div>
 
 <h4>Article 4 — Lieu d'accueil et conditions matérielles</h4>
 <ul>
   <li><strong>Lieu d'accueil :</strong> {{type_lieu}} — {{lieu_accueil}}.</li>
-  <li><strong>Fournitures et matériel :</strong> [ ☐ Couches et produits de change fournis par les parents / ☐ Autre accord : ________________________ ].</li>
+  <li><strong>Fournitures et matériel :</strong> [ {{coche_fournitures_parents}} Couches et produits de change fournis par les parents / {{coche_fournitures_autre}} Autre accord : {{fournitures_autre}} ].</li>
 </ul>
 
 <h4>Article 5 — Durée de l'accueil, planning hebdomadaire et dépassements</h4>
@@ -116,13 +112,14 @@
 <p><strong>Semaines sans accueil prévues :</strong><br>{{semaines_non_accueil}}</p>
 <ul>
   <li><strong>Délai de prévenance pour modification du planning :</strong> {{delai_prevenance}} (min. 2 mois calendaires si planning variable).</li>
-  <li><strong>Dépassements horaires et accueils complémentaires :</strong> nécessitent l'accord préalable au cas par cas : [ ☐ Oui / ☐ Non ].</li>
+  <li><strong>Acceptation de principe d'effectuer des dépassements horaires à titre exceptionnel</strong> (toujours soumis à accord préalable au cas par cas) : [ {{coche_depassement_oui}} Oui / {{coche_depassement_non}} Non ].</li>
+  <li><strong>Acceptation de principe d'effectuer des accueils / remplacements complémentaires à titre exceptionnel</strong> (toujours soumis à accord préalable au cas par cas) : [ {{coche_remplacement_oui}} Oui / {{coche_remplacement_non}} Non ].</li>
 </ul>
 
 <h4>Article 6 — Rémunération, indemnités (entretien &amp; repas) et modalités de paiement</h4>
 <p><strong>6.1 Tarif horaire et détail du calcul de la mensualisation :</strong></p>
 <ul>
-  <li><strong>Tarif horaire de base convenu :</strong> <strong>{{taux_brut}}</strong> brut/heure (soit <strong>{{taux_net}}</strong> net indicatif).</li>
+  <li><strong>Tarif horaire de base convenu :</strong> <strong>{{taux_brut}}</strong> brut/heure (soit <strong>{{taux_net}}</strong> net/heure).</li>
   <li><strong>Taux de majoration des heures au-delà de 45 h/sem :</strong> + <strong>{{maj_pct}} %</strong> (min. 10 %), soit <strong>{{taux_maj_brut}}</strong> brut/heure.</li>
 </ul>
 <table>
@@ -151,7 +148,9 @@
 
 <p><strong>6.2 Indemnité d'entretien :</strong> montant convenu : <strong>{{entretien}}</strong> (min. légal : 90 % du minimum garanti pour 9 h, et jamais inférieur à 2,65 €/jour).</p>
 <p><strong>6.3 Indemnités de repas :</strong> fournis par <strong>{{repas_par}}</strong> sur une base de <strong>{{repas}}</strong>.<br>
-[ ☐ Option 1 : fournis par l'assmat (Petit-déj : ____ € | Déj : ____ € | Goûter : ____ € | Dîner : ____ €) · ☐ Option 2 : fournis par les parents (valeur fiscale évaluée : ____ €/jour) · ☐ Option 3 : mixte ].</p>
+[ {{coche_repas_1}} Option 1 : fournis par l'assmat (Petit-déj : {{repas_pt_dej}} | Déj : {{repas_dej}} | Goûter : {{repas_gouter}} | Dîner : {{repas_diner}}) ·
+{{coche_repas_2}} Option 2 : fournis par les parents (valeur fiscale évaluée : {{repas_val_jour}}) ·
+{{coche_repas_3}} Option 3 : mixte ({{repas_mixte}}) ].</p>
 <p><strong>6.4 Frais de déplacement :</strong> {{km}} · <strong>Paiement mensuel :</strong> versé le <strong>{{date_paiement}}</strong> (Pajemploi+ : {{pajemploi_plus}}). Un relevé mensuel (Annexe 7) est remis chaque fin de mois.</p>
 
 <h4>Article 7 — Jours fériés, congés payés et journée de solidarité</h4>
@@ -182,7 +181,7 @@
 <p>Fait en ____ exemplaires originaux à ________________________, le ____ / ____ / ________.<br>
 <small>(Mention manuscrite « Lu et approuvé » avant signature)</small></p>
 <div class="signatures">
-  <div><strong>Le / Les Particulier(s) Employeur(s)</strong><br>Nom &amp; Prénom : {{employeur}}<br><br>Signature :</div>
+  <div><strong>Le / Les Particulier(s) Employeur(s)</strong><br>Nom &amp; Prénom : {{employeur}}{{employeur2_sig}}<br><br>Signature(s) :</div>
   <div><strong>L'Assistant(e) Maternel(le) Agréé(e)</strong><br>Nom &amp; Prénom : {{assmat}}<br><br>Signature :</div>
 </div>
 
@@ -241,7 +240,7 @@
 <p><small>Enfant : <strong>{{enfant_complet}}</strong> — À remettre en fin de mois avant la déclaration Pajemploi, puis à retourner signé.</small></p>
 <table>
   <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th>Montant (€)</th></tr>
-  <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat ({{salaire_mensu_brut}} brut)</td><td>________ €</td></tr>
+  <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat ({{salaire_mensu_brut}} brut / {{salaire_mensu_net}} net)</td><td>________ €</td></tr>
   <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées / abs. salarié</td><td>- _______ €</td></tr>
   <tr><td>Ajouts (heures complémentaires / majorées)</td><td>Selon heures effectuées</td><td>+ _______ €</td></tr>
   <tr><td><strong>Salaire net à déclarer sur Pajemploi</strong></td><td>Total salaire net versé du mois</td><td><strong>________ €</strong></td></tr>

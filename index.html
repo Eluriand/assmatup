@@ -216,8 +216,8 @@
   .adapt-form-table input{padding:6px 8px;font-size:.85rem}
   
   /* Biographie et Avis */
-  .bio-card{background:#fff;border-radius:var(--radius);padding:34px;box-shadow:0 6px 30px rgba(108,92,231,.08);display:flex;gap:28px;align-items:center;flex-wrap:wrap}
-  .bio-avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0}
+  .bio-card{background:#fff;border-radius:var(--radius);padding:34px;box-shadow:0 6px 30px rgba(108,92,231,.08);display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-bottom:40px}
+  .bio-themes-titre{text-align:center;font-size:1.5rem;margin:10px 0 24px;color:var(--text)}
   .bio-texte{flex:1;min-width:250px}
   .bio-texte h3{font-size:1.4rem;color:var(--primary);margin-bottom:8px}
   .bio-texte p{margin-bottom:12px;color:var(--text)}
@@ -251,6 +251,12 @@
   .duo-card h3{margin-bottom:12px;font-size:1.25rem}
   .duo-card ul{margin-left:18px;color:var(--muted)}
   .duo-card li{margin-bottom:6px}
+  
+  /* Photos dans la biographie */
+  .bio-avatar{overflow:hidden}
+  .bio-avatar img{width:100%;height:100%;object-fit:cover}
+  .bio-galerie{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:40px}
+  .bio-galerie img{width:100%;height:220px;object-fit:cover;border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.06)}
   
   </style>
 
@@ -884,16 +890,60 @@
 
 <!-- ========== BIOGRAPHIE ========== -->
 <section id="biographie" style="background:#fff" data-page="biographie">
-  <div class="container" style="max-width:900px">
-    <h2>À propos &amp; Biographie</h2>
-    <p class="subtitle">L'histoire derrière AssMat'Up &amp; Clair</p>
+  <div class="container" style="max-width:960px">
+    <h2>Présentation professionnelle — Formatrice</h2>
+    <p class="subtitle">Assistante maternelle agréée à domicile &amp; Formatrice auto-entrepreneure depuis 2019</p>
+
+    <!-- Bloc 1 : Présentation générale -->
     <div class="bio-card">
-      <div class="bio-avatar">👩‍👧‍👦</div>
+      <div class="bio-avatar"><img src="photo1.jpg" alt="Danielle, formatrice et assistante maternelle"></div>
       <div class="bio-texte">
         <h3>Danielle — Fondatrice d'AssMat'Up &amp; Clair</h3>
-        <p><strong>Assistante maternelle agréée</strong>, j'ai conçu cet outil pour répondre à un besoin concret du quotidien : disposer de calculs fiables, rapides et compréhensibles par toutes et tous.</p>
-        <p>Entre la mensualisation, les heures complémentaires, les congés payés et la régularisation en année incomplète, il est facile de s'y perdre — que l'on débute dans le métier ou que l'on accompagne les parents depuis des années.</p>
-        <p style="margin-bottom:0">Mon objectif avec <strong>AssMat'Up &amp; Clair</strong> : vous faire gagner du temps, sécuriser vos contrats conformément à la convention collective IDCC 3239, et instaurer une relation sereine et transparente avec chaque famille.</p>
+        <p><strong>Assistante maternelle agréée à domicile (23 ans d'expérience)</strong> et formatrice auto-entrepreneure depuis 2019, j'anime la formation initiale (notamment à l'IRTS de Perpignan sur 9 heures pour les futures assistantes maternelles, à raison de sept sessions par an — janvier, mars, avril, juin, septembre, novembre et décembre) ainsi que la formation continue auprès d'organismes labellisés <strong>IPERIA</strong> : environ trois formations par an en présentiel (IRTS de Perpignan, IRTS de Montpellier, dont une session programmée dans le cadre d'IPERIA entre janvier et avril 2027) et environ quatre formations par an en distanciel pour des organismes basés à Paris (dont Planète Enfance).</p>
+        <p><strong>Interventions en Relais Petite Enfance (RPE) :</strong> j'interviens également à la demande des RPE. Rattachée en tant qu'assistante maternelle au RPE d'Argelès, j'y ai animé une première formation « droits et devoirs » consacrée aux congés payés ; grâce au bouche-à-oreille, plusieurs autres RPE des Pyrénées-Orientales (66) — notamment Saint-Cyprien et Cabestany — ont ensuite fait appel à mes services pour des formations à la carte.</p>
+        <p>Connaissant parfaitement les réalités du terrain et le <strong>cadre juridique applicable</strong> dans le détail, je m'attarde sur ce qui pose le plus de difficultés au quotidien, avec des supports validés par les responsables de formation. Fortes de cette collaboration, ces structures m'ont également fait confiance depuis environ deux ans pour élargir mes domaines d'intervention au module dédié à la <strong>préparation de l'entretien de renouvellement d'agrément</strong> et à la <strong>construction du projet d'accueil</strong>.</p>
+        <p><strong>L'origine de ce site :</strong> ce projet est né directement de la demande des stagiaires et apprenantes, qui avaient besoin d'un repère fiable pour les accompagner au quotidien et qui m'ont encouragée et motivée à le créer.</p>
+        <p style="margin-bottom:0"><strong>Bienveillante, à l'écoute et adaptable</strong> au rythme et aux capacités de chacune, j'apporte des repères fiables et concrets, salués par des retours encourageants.</p>
+      </div>
+    </div>
+	
+	<div class="bio-galerie">
+      <img src="photo2.jpg" alt="Formation et accompagnement">
+      <img src="photo3.jpg" alt="Atelier et accueil">
+    </div>
+
+    <!-- Bloc 2 : Thématiques maîtrisées -->
+    <h3 class="bio-themes-titre">🎓 Thématiques maîtrisées en formation continue</h3>
+    <div class="features">
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">📋</div>
+        <h4>Renouvellement d'agrément et projet d'accueil</h4>
+        <p>Préparation à l'entretien de renouvellement d'agrément et construction du projet d'accueil.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">✍️</div>
+        <h4>Contrat de travail et annexes</h4>
+        <p>Fonctionnement général du contrat, lecture et rédaction par rubriques, clauses particulières envisageables et annexes à joindre au contrat.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">🧮</div>
+        <h4>Rémunération et calculs</h4>
+        <p>Mensualisation, minoration et majoration de salaire.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">🏖️</div>
+        <h4>Congés payés</h4>
+        <p>Acquisition, ouverture des droits, calcul de l'indemnité, fixation et pose des congés, ainsi que les jours ouvrables supplémentaires / jours supplémentaires.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">⚖️</div>
+        <h4>Rupture de contrat et fin de relation</h4>
+        <p>Les quatre modes de rupture du contrat, le calcul des différentes indemnités dues en fin de contrat et les documents obligatoires à remettre.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">🛡️</div>
+        <h4>Protection sociale et droits associés</h4>
+        <p>Sécurité sociale, retraite, prévoyance, incapacité/invalidité, droits France Travail, ainsi que des sessions de révision sur les droits et devoirs selon les attentes des participantes.</p>
       </div>
     </div>
   </div>

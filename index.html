@@ -162,8 +162,9 @@
 
   /* Mise en page pour l'impression / PDF (Contrat + Simulateurs) */
   @media print{
-    @page{size:A4 portrait;margin:15mm}
-    body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{size:A4 portrait;margin:0}
+    body{background:#fff;padding:15mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .saut-page{page-break-before:always;break-before:page;padding-top:15mm}
 
     /* 1. Impression d'un simulateur */
     body.print-simu > *:not(#print-simu){display:none !important}

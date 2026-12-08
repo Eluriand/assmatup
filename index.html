@@ -162,15 +162,12 @@
 
   /* Mise en page pour l'impression / PDF */
   @media print{
-	@page{ size: A4 portrait; margin: 15mm; }
-    body{background:#fff}
-    header,footer,.mode-switch,.retour-haut,section[data-page]:not(#contrats),
-    #contrats .container > h2,#contrats .container > .subtitle,
-    .espace-head,.form-contrat,.contrats-liste,.no-print{display:none !important}
-    #contrats{padding:0 !important}
-    .espace{box-shadow:none !important;padding:0 !important;background:transparent !important}
-    .contrat-apercu{margin:0;border:none;padding:0}
-    .contrat-doc{border:none;padding:0}
+    @page{size:A4 portrait;margin:15mm}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .saut-page{page-break-before:always;break-before:page}
+    .contrat-doc h3,.contrat-doc h4{page-break-after:avoid;break-after:avoid}
+    .contrat-doc tr,.contrat-doc .encadre-info,.signatures{page-break-inside:avoid;break-inside:avoid}
+    .contrat-doc p,.contrat-doc li{orphans:3;widows:3}
   }
   
   /* Sélecteur Brut / Net */

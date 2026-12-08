@@ -964,6 +964,7 @@ function afficherContrats(){
       <div class="actions">
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
         <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
+		<button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Annexe 7</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
         <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
       </div>
@@ -1009,18 +1010,10 @@ function retirerContratActif(){
 function fmtDate(d){ return d ? new Date(d).toLocaleDateString('fr-FR') : '____ / ____ / ________'; }
 function champ(v){ return v ? esc(v) : '________________________'; }
 
-async function voirContrat(id){
-  const c = lireContrats().find(x => x.id === id);
-  if (!c) return;
-
-  let modele;
-  try {
-    const rep = await fetch('modele-contrat.html?v=' + Date.now(), { cache: 'no-store' });
-    if (!rep.ok) throw new Error();
-    modele = await rep.text();
-  } catch (e) {
-    return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub).");
-  }
+async function genererHtmlContrat(c){
+  const rep = await fetch('modele-contrat.html?v=' + Date.now(), { cache: 'no-store' });
+  if (!rep.ok) throw new Error();
+  const modele = await rep.text();
 
   const r = calculsContrat(c);
   const tBrut = tauxBrutContrat(c);
@@ -1062,7 +1055,7 @@ async function voirContrat(id){
     lieu_accueil: champ(c.lieuAccueil || adresseAss),
     agrement: champ(c.agrement),
     date_agrement: fmtDate(c.dateAgrement),
-	capacite: c.capacite ? esc(c.capacite) : '____',
+    capacite: c.capacite ? esc(c.capacite) : '____',
     tel_assmat: champ(c.telephoneAssmat),
     email_assmat: champ(c.emailAssmat),
     assurance_rc: champ(c.assuranceRC),
@@ -1134,13 +1127,22 @@ async function voirContrat(id){
     notes: c.notes ? esc(c.notes).replace(/\n/g, '<br>') : 'Aucune disposition particulière.'
   };
 
-  const docHtml = modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
+  return modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
+}
+
+async function voirContrat(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  let docHtml;
+  try { docHtml = await genererHtmlContrat(c); }
+  catch (e) { return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub)."); }
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
       <strong>📄 Aperçu du contrat de travail</strong>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
+        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer tout le contrat</button>
+        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Imprimer Annexe 7 seule</button>
         <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
       </div>
     </div>
@@ -1148,6 +1150,23 @@ async function voirContrat(id){
   `;
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+async function imprimerAnnexe7(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  let docHtml;
+  try { docHtml = await genererHtmlContrat(c); }
+  catch (e) { return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub)."); }
+
+  const match = docHtml.match(/<h[34][^>]*>\s*Annexe\s*7/i);
+  if (!match) return alert("Annexe 7 introuvable dans modele-contrat.html.");
+  const annexe7 = docHtml.slice(match.index);
+
+  g('print-simu').innerHTML = `<div class="contrat-doc">${annexe7}</div>`;
+  document.body.classList.add('print-simu');
+  window.onafterprint = () => document.body.classList.remove('print-simu');
+  window.print();
 }
 
 function fermerApercu(){

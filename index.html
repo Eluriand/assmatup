@@ -160,10 +160,31 @@
   .signatures{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:34px;page-break-inside:avoid}
   .signatures div{border-top:1px solid #b2bec3;padding-top:10px;min-height:90px;font-size:.9rem}
 
-  /* Mise en page pour l'impression / PDF */
+  /* Mise en page pour l'impression / PDF (Contrat + Simulateurs) */
   @media print{
     @page{size:A4 portrait;margin:15mm}
-    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+    /* 1. Impression d'un simulateur */
+    body.print-simu > *:not(#print-simu){display:none !important}
+    body.print-simu #print-simu{display:block !important;padding:10px;color:#2d3436}
+    #print-simu .entete-pdf{border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+    #print-simu .entete-pdf strong{font-size:1.3rem;color:var(--primary)}
+    #print-simu .result{display:block;margin-top:16px}
+    #print-simu .avert-pdf{margin-top:24px;padding:12px;background:#f8f7ff;border-radius:8px;font-size:.82rem;color:#636e72}
+
+    /* 2. Impression du contrat (masque tout le reste du site) */
+    header,footer,.mode-switch,.retour-haut,section[data-page]:not(#contrats),
+    #contrats .container > h2,#contrats .container > .subtitle,
+    .espace-head,.form-contrat,.contrats-liste,.no-print{display:none !important}
+
+    #contrats{padding:0 !important}
+    #contrats .container{max-width:100%;padding:0}
+    .espace{box-shadow:none !important;padding:0 !important;background:transparent !important;min-height:0 !important}
+    .contrat-apercu{margin:0 !important;border:none !important;padding:0 !important}
+    .contrat-doc{border:none !important;padding:0 !important}
+
+    /* 3. Sauts de page et coupures propres */
     .saut-page{page-break-before:always;break-before:page}
     .contrat-doc h3,.contrat-doc h4{page-break-after:avoid;break-after:avoid}
     .contrat-doc tr,.contrat-doc .encadre-info,.signatures{page-break-inside:avoid;break-inside:avoid}

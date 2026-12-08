@@ -202,14 +202,6 @@
   /* Export PDF des simulateurs */
   #print-simu{display:none}
   body:not(.premium) .btn-pdf{display:none}
-  @media print{
-    body.print-simu > *:not(#print-simu){display:none !important}
-    body.print-simu #print-simu{display:block !important;padding:10px;color:#2d3436}
-    #print-simu .entete-pdf{border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
-    #print-simu .entete-pdf strong{font-size:1.3rem;color:var(--primary)}
-    #print-simu .result{display:block;margin-top:16px}
-    #print-simu .avert-pdf{margin-top:24px;padding:12px;background:#f8f7ff;border-radius:8px;font-size:.82rem;color:#636e72}
-  }
   
   /* Mise en page du modèle de contrat */
   .contrat-entete{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b4d3e;padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;gap:10px}
@@ -217,12 +209,6 @@
   .contrat-doc th{background:#1b4d3e;color:#fff;text-align:left;padding:7px 9px}
   .contrat-doc td{border:1px solid #dfe6e9;padding:7px 9px;vertical-align:top}
   .contrat-doc .encadre-info{background:#f0f7f4;border-left:4px solid #1b4d3e;padding:10px 14px;margin:12px 0;font-size:.88rem}
-  @media print{
-    @page{size:A4 portrait;margin:15mm}
-    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .saut-page{page-break-before:always}
-    .contrat-doc table,.contrat-doc .encadre-info{page-break-inside:avoid}
-  }
   
   .adapt-form-table{width:100%;border-collapse:collapse;font-size:.85rem}
   .adapt-form-table th,.adapt-form-table td{border:1px solid #e0dcff;padding:5px}

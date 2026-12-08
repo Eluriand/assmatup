@@ -280,6 +280,14 @@
   .avis-bar-row.actif{background:#ebe7ff;outline:2px solid var(--primary)}
   .avis-filtre-info{text-align:center;margin-bottom:20px;font-size:.95rem;color:var(--muted)}
   
+  /* Fiches pédagogiques */
+  .fiches-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px}
+  .fiche-card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.05);display:flex;flex-direction:column;justify-content:space-between;border-top:4px solid var(--primary)}
+  .fiche-tag{display:inline-block;background:#f3f1ff;color:var(--primary);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .fiche-card h4{font-size:1.15rem;margin-bottom:8px}
+  .fiche-card p{color:var(--muted);font-size:.93rem;margin-bottom:18px}
+  .fiche-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  
   </style>
 
 </head>
@@ -306,6 +314,7 @@
         <li><a href="#accueil">Accueil</a></li>
         <li><a href="#simulateurs">Simulateurs</a></li>
         <li><a href="#contrats">Mes contrats</a></li>
+		<li><a href="#fiches">Fiches</a></li>
         <li><a href="#fonctionnalites">Fonctionnalités</a></li>
         <li><a href="#tarifs">Tarifs</a></li>
         <li><a href="#biographie">Biographie</a></li>
@@ -837,6 +846,60 @@
 
     </div><!-- fin de espace -->
   </div><!-- fin de container -->
+</section>
+
+<!-- ========== FICHES PÉDAGOGIQUES ========== -->
+<section id="fiches" data-page="fiches">
+  <div class="container">
+    <h2>Fiches pédagogiques</h2>
+    <p class="subtitle">Des repères clairs et pratiques sur vos droits, vos calculs et votre métier</p>
+
+    <div class="fiches-grid">
+      <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Agrément</span>
+          <h4>Préparer son renouvellement d'agrément</h4>
+          <p>Les points clés de l'entretien, la sécurité au domicile et la mise à jour de votre dossier.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-renouvellement.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>
+
+      <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Accueil</span>
+          <h4>Construire son projet d'accueil</h4>
+          <p>Trame pratique pour présenter vos valeurs éducatives, votre rythme et votre organisation aux parents.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-projet-accueil.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>
+
+      <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Congés payés</span>
+          <h4>Comprendre l'acquisition et la pose des CP</h4>
+          <p>Période de référence, 2,5 jours ouvrables, maintien de salaire vs 10 % et jours supplémentaires.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-conges-payes.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>
+
+      <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Fin de contrat</span>
+          <h4>Rupture du contrat : préavis et documents</h4>
+          <p>Les 4 modes de rupture, les délais de préavis, l'indemnité de 1/80e et les papiers obligatoires.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-rupture-contrat.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ========== FONCTIONNALITÉS ========== -->

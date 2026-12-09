@@ -1527,25 +1527,99 @@ async function voirContrat(id){
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
 
-async function imprimerAnnexe7(id){
+function imprimerAnnexe7(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
-  let docHtml;
-  try { docHtml = await genererHtmlContrat(c); }
-  catch (e) { return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub)."); }
+  const r = calculsContrat(c);
+  const moisCourant = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const moisTitre = moisCourant.charAt(0).toUpperCase() + moisCourant.slice(1);
+  const joursMoy = c.joursSemaine ? Math.round(parseFloat(c.joursSemaine) * 52 / 12) : 17;
+  const repasParAssmat = (c.repasOption || '1') !== '2';
 
-  const match = docHtml.match(/<h[34][^>]*>\s*Annexe\s*7/i);
-  if (!match) return alert("Annexe 7 introuvable dans modele-contrat.html.");
-  const annexe7 = docHtml.slice(match.index);
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <strong>📅 Préparer le relevé mensuel (Annexe 7)</strong>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
+        <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+      </div>
+    </div>
 
-  g('print-simu').innerHTML = `<div class="contrat-doc">${annexe7}</div>`;
-  document.body.classList.add('print-simu');
-  window.onafterprint = () => document.body.classList.remove('print-simu');
-  window.print();
+    <div class="form-contrat show no-print" id="form-a7" data-id="${c.id}">
+      <h4 style="margin-bottom:12px">Saisir les informations du mois pour ${esc(c.prenom)}</h4>
+      <div class="grid">
+        <div><label for="a7-mois">Mois / Année</label><input type="text" id="a7-mois" value="${esc(moisTitre)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-base">Salaire mensuel net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-deduc">Déductions absences (€ net)</label><input type="number" id="a7-deduc" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-ajout">Ajouts heures compl. / maj. (€ net)</label><input type="number" id="a7-ajout" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hnorm">Heures normales Pajemploi</label><input type="number" id="a7-hnorm" step="0.25" value="${Math.round(r.heuresMensu)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hmaj">Heures compl. / majorées Pajemploi</label><input type="number" id="a7-hmaj" step="0.25" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jact">Jours d'activité Pajemploi</label><input type="number" id="a7-jact" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jcp">Jours de congés payés Pajemploi</label><input type="number" id="a7-jcp" step="1" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jent">Nb de jours d'entretien</label><input type="number" id="a7-jent" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-tent">Indemnité entretien / jour (€)</label><input type="number" id="a7-tent" step="0.01" value="${c.entretien ? parseFloat(c.entretien).toFixed(2) : '0.00'}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-nrepas">Nb de repas fournis</label><input type="number" id="a7-nrepas" step="1" value="${repasParAssmat ? joursMoy : 0}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-trepas">Prix / repas (€)</label><input type="number" id="a7-trepas" step="0.01" value="${c.repas ? parseFloat(c.repas).toFixed(2) : '0.00'}" oninput="majAnnexe7()"></div>
+      </div>
+    </div>
+
+    <div class="contrat-doc" id="a7-apercu-doc"></div>
+  `;
+
+  majAnnexe7();
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
 
-function fermerApercu(){
-  g('apercu-contrat').classList.remove('show');
+function majAnnexe7(){
+  const id = g('form-a7').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const r = calculsContrat(c);
+  const v = k => parseFloat(g(k).value) || 0;
+
+  const mois = esc(g('a7-mois').value || '____________');
+  const base = v('a7-base');
+  const deduc = v('a7-deduc');
+  const ajout = v('a7-ajout');
+  const netPajemploi = Math.max(0, base - deduc + ajout);
+
+  const hNorm = v('a7-hnorm');
+  const hMaj = v('a7-hmaj');
+  const jAct = v('a7-jact');
+  const jCP = v('a7-jcp');
+
+  const jEnt = v('a7-jent'), tEnt = v('a7-tent'), totEnt = jEnt * tEnt;
+  const nRep = v('a7-nrepas'), tRep = v('a7-trepas'), totRep = nRep * tRep;
+  const totalVerse = netPajemploi + totEnt + totRep;
+
+  const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+  const aujourdhui = new Date().toLocaleDateString('fr-FR');
+
+  g('a7-apercu-doc').innerHTML = `
+    <h3>Annexe 7 — Relevé mensuel récapitulatif et aide à la déclaration Pajemploi</h3>
+    <p style="margin-bottom:14px">
+      <strong>Mois concerné :</strong> ${mois} · <strong>Enfant :</strong> ${enfant}<br>
+      <strong>Employeur :</strong> ${champ(c.employeur)} · <strong>Assistant(e) maternel(le) :</strong> ${champ(c.assmat)}
+    </p>
+    <table>
+      <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th style="width:22%">Montant / Valeur</th></tr>
+      <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat (${euro(r.salaire)} brut / ${euro(r.salaireNet)} net)</td><td>${euro(base)}</td></tr>
+      <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées / abs. salarié</td><td>${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
+      <tr><td>Ajouts (heures complémentaires / majorées)</td><td>Selon heures effectuées</td><td>${ajout ? '+ ' + euro(ajout) : '0,00 €'}</td></tr>
+      <tr><td><strong>Salaire net à déclarer sur Pajemploi</strong></td><td>Total salaire net versé du mois</td><td><strong>${euro(netPajemploi)}</strong></td></tr>
+      <tr><td>Nombre d'heures normales / majorées Pajemploi</td><td>À reporter sur la déclaration</td><td>${num(hNorm)} h norm. / ${num(hMaj)} h maj.</td></tr>
+      <tr><td>Nombre de jours d'activité / congés payés</td><td>À reporter sur la déclaration</td><td>${num(jAct, 0)} j act. / ${num(jCP, 0)} j CP</td></tr>
+      <tr><td>Indemnités d'entretien</td><td>${num(jEnt, 0)} jours × ${euro(tEnt)}</td><td>${euro(totEnt)}</td></tr>
+      <tr><td>Indemnités de repas</td><td>${num(nRep, 0)} repas × ${euro(tRep)}</td><td>${euro(totRep)}</td></tr>
+      <tr><td><strong>TOTAL VERSÉ À L'ASSISTANT(E) MATERNEL(LE)</strong></td><td>Salaire net + indemnités d'entretien et de repas</td><td><strong>${euro(totalVerse)}</strong></td></tr>
+    </table>
+    <p style="margin-top:16px">Relevé remis le : ${aujourdhui} — Retourné signé le : ___/___/___</p>
+    <div class="signatures">
+      <div><strong>Signature du / des Particulier(s) Employeur(s)</strong><br>${champ(c.employeur)}</div>
+      <div><strong>Signature de l'Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
+    </div>
+  `;
 }
 
 /* ---------- Paramètres à mettre à jour chaque année ---------- */

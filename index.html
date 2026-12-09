@@ -2428,9 +2428,10 @@ async function deconnexion(){
   await sb.auth.signOut();
   utilisateurActuel = null;
   roleActuel = 'gratuit';
+  profilAssmat = {};
   setMode('gratuit');
   appliquerDroits();
-  if (location.hash === '#admin' || location.hash === '#profil')
+  if (location.hash === '#admin' || location.hash === '#profil') allerA('accueil');
 }
 
 /* Charger config et fiches depuis Supabase */

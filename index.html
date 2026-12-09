@@ -1195,7 +1195,8 @@
           </select>
         </div>
         <div id="adm-f-pdf-box" style="display:none">
-          <label for="adm-f-pdf">Choisir un fichier PDF</label>
+          <label for="adm-f-pdf">Remplacer le fichier PDF (facultatif)</label>
+          <div id="adm-f-pdf-actuel" style="font-size:.85rem;color:var(--muted);margin-bottom:6px"></div>
           <input type="file" id="adm-f-pdf" accept=".pdf">
           <input type="hidden" id="adm-f-pdf-url">
         </div>
@@ -2472,6 +2473,8 @@ function insererEncadreEditeur(){
 
 function viderFormFicheAdmin(){
   ['adm-f-id','adm-f-titre','adm-f-cat','adm-f-desc','adm-f-pdf-url'].forEach(k => g(k).value = '');
+  g('adm-f-pdf').value = '';
+  g('adm-f-pdf-actuel').innerHTML = '';
   g('adm-f-editor').innerHTML = '';
   g('adm-f-ordre').value = fichesDb.length + 1;
   g('adm-f-type').value = 'html';
@@ -2504,6 +2507,8 @@ function editerFicheAdmin(id){
   g('adm-f-type').value = f.type || 'html';
   g('adm-f-editor').innerHTML = f.contenu_html || '';
   g('adm-f-pdf-url').value = f.pdf_url || '';
+  g('adm-f-pdf').value = '';
+  g('adm-f-pdf-actuel').innerHTML = f.pdf_url ? `Fichier actuel : <a href="${esc(f.pdf_url)}" target="_blank">📄 Voir le PDF</a>` : '';
   majTypeFicheAdmin();
   g('adm-f-titre').scrollIntoView({behavior:'smooth', block:'center'});
 }

@@ -653,7 +653,7 @@
           <li><strong>➕ Nouveau contrat / ✏️ Modifier :</strong> renseignez au minimum le prénom de l'enfant, les heures par semaine et votre <strong>taux horaire net</strong> (le brut se calcule tout seul si vous laissez la case vide). Les sections avec une flèche (<em>Employeur 2</em>, <em>Tableau d'adaptation</em>) sont facultatives et s'ouvrent d'un clic.</li>
           <li><strong>🧮 Utiliser :</strong> envoie automatiquement les chiffres de l'enfant (heures, semaines, taux, mensualisation) dans les 5 simulateurs pour vous éviter de tout retaper.</li>
           <li><strong>📄 Contrat :</strong> génère le contrat complet (11 articles + 7 annexes sur pages séparées), prêt à imprimer ou enregistrer en PDF A4. <em>Astuce : dans la fenêtre d'impression, décochez « En-têtes et pieds de page » pour ne pas afficher la date et l'adresse web.</em></li>
-          <li><strong>📅 Annexe 7 :</strong> imprime uniquement le relevé mensuel d'heures et d'indemnités (1 page) à remettre aux parents avant la déclaration Pajemploi.</li>
+          <li><strong>📅 Relevé mensuel :</strong> ouvre le relevé mensuel (Annexe 7 : heures de chaque semaine, absences, heures en plus, indemnités) pour le <strong>remplir directement à l'écran</strong> : les totaux pour la déclaration Pajemploi se calculent automatiquement avant l'impression sur 1 page.</li>
           <li><strong>🔒 Confidentialité &amp; Sauvegarde (💾 / 📂) :</strong> vos fiches restent enregistrées <strong>uniquement sur votre appareil</strong> (aucune donnée des familles n'est envoyée sur internet). Pensez à cliquer sur <strong>💾 Sauvegarder</strong> de temps en temps, ou avant de changer d'ordinateur/téléphone, puis sur <strong>📂 Restaurer</strong> pour tout recharger.</li>
         </ul>
       </div>
@@ -1339,7 +1339,7 @@ function afficherContrats(){
       <div class="actions">
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
         <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
-		<button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Annexe 7</button>
+		<button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
         <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
       </div>
@@ -1517,7 +1517,7 @@ async function voirContrat(id){
       <strong>📄 Aperçu du contrat de travail</strong>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer tout le contrat</button>
-        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Imprimer Annexe 7 seule</button>
+        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
       </div>
     </div>

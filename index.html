@@ -311,6 +311,17 @@
   .admin-table th,.admin-table td{border-bottom:1px solid #f0f0f0;padding:9px 8px;text-align:left}
   .admin-table th{color:var(--muted);font-weight:600}
   
+  /* En-tête plus large et aéré (évite les retours à la ligne) */
+  header .container{max-width:1280px}
+  nav{gap:16px}
+  .logo{font-size:1.3rem;white-space:nowrap}
+  nav ul{gap:14px;font-size:.9rem;flex-wrap:wrap;justify-content:center}
+  nav ul a{white-space:nowrap}
+  #btn-auth{padding:8px 16px;font-size:.9rem;white-space:nowrap}
+  @media(max-width:700px){
+    nav ul{flex-wrap:nowrap;justify-content:flex-start}
+  }
+  
   </style>
 
 </head>

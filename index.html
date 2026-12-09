@@ -296,12 +296,62 @@
   .aide-box ul{margin:8px 0 0 20px}
   .aide-box li{margin-bottom:8px;color:var(--text)}
   
+  /* Espace Admin & Fenêtres modales (Connexion / Lecture de fiche) */
+  .admin-only{display:none !important}
+  body.is-admin .admin-only{display:inline-block !important}
+  body.connectee .mode-switch{display:none}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(45,52,54,.6);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.show{display:flex}
+  .modal-box{background:#fff;border-radius:var(--radius);padding:28px;max-width:440px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);position:relative;max-height:90vh;overflow-y:auto}
+  .modal-box.large{max-width:840px}
+  .modal-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
+  .admin-card{background:#fff;border-radius:var(--radius);padding:26px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:24px}
+  .admin-card h3{margin-bottom:14px;color:var(--primary)}
+  .admin-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+  .admin-table th,.admin-table td{border-bottom:1px solid #f0f0f0;padding:9px 8px;text-align:left}
+  .admin-table th{color:var(--muted);font-weight:600}
+  
   </style>
 
 </head>
 <body>
 
 <div id="print-simu"></div>
+
+<!-- Fenêtre de connexion / inscription / mot de passe oublié -->
+<div class="modal-bg" id="modal-auth">
+  <div class="modal-box">
+    <button class="modal-close" onclick="fermerAuth()">✖</button>
+    <h3 id="auth-titre" style="margin-bottom:6px;color:var(--primary)">Connexion</h3>
+    <p id="auth-sous" style="color:var(--muted);font-size:.9rem;margin-bottom:18px">Accédez à votre espace AssMat'Up &amp; Clair.</p>
+    <div style="margin-bottom:12px">
+      <label for="auth-email">Adresse e-mail</label>
+      <input type="email" id="auth-email" placeholder="exemple@mail.fr">
+    </div>
+    <div id="auth-mdp-box" style="margin-bottom:14px">
+      <label for="auth-mdp">Mot de passe</label>
+      <input type="password" id="auth-mdp" placeholder="Votre mot de passe">
+    </div>
+    <div id="auth-msg" style="font-size:.9rem;margin-bottom:12px;display:none"></div>
+    <button type="button" class="btn" style="width:100%" id="auth-submit" onclick="validerAuth()">Se connecter</button>
+    <div style="margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.88rem">
+      <a href="#" onclick="setAuthMode('oublie');return false" id="lien-oublie">Mot de passe oublié ?</a>
+      <a href="#" onclick="basculerAuthInscription();return false" id="lien-inscription">Créer un compte</a>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre de lecture / impression d'une fiche dynamique -->
+<div class="modal-bg" id="modal-fiche">
+  <div class="modal-box large">
+    <button class="modal-close" onclick="g('modal-fiche').classList.remove('show')">✖</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-right:30px">
+      <h3 id="modal-fiche-titre" style="color:var(--primary)"></h3>
+      <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
+    </div>
+    <div id="modal-fiche-contenu" style="line-height:1.6"></div>
+  </div>
+</div>
 
 <!-- Bouton retour à l'accueil -->
 <button class="retour-haut" id="retour-haut" onclick="window.scrollTo({top:0})" title="Haut de page">↑</button>
@@ -322,13 +372,15 @@
         <li><a href="#accueil">Accueil</a></li>
         <li><a href="#simulateurs">Simulateurs</a></li>
         <li><a href="#contrats">Mes contrats</a></li>
-		<li><a href="#fiches">Fiches</a></li>
+        <li><a href="#fiches">Fiches</a></li>
         <li><a href="#fonctionnalites">Fonctionnalités</a></li>
         <li><a href="#tarifs">Tarifs</a></li>
         <li><a href="#biographie">Biographie</a></li>
         <li><a href="#avis">Avis</a></li>
         <li><a href="#faq">FAQ</a></li>
+        <li class="admin-only"><a href="#admin">⚙️ Admin</a></li>
       </ul>
+      <button type="button" class="btn" id="btn-auth" onclick="ouvrirAuth()">Se connecter</button>
       <a href="#tarifs" class="btn">Se connecter</a>
     </nav>
   </div>
@@ -883,7 +935,9 @@
     <h2>Fiches pédagogiques</h2>
     <p class="subtitle">Des repères clairs et pratiques sur vos droits, vos calculs et votre métier</p>
 
-    <div class="fiches-grid">
+    <div class="fiches-grid" id="fiches-db-grid" style="margin-bottom:22px"></div>
+	
+	<div class="fiches-grid">
       <div class="fiche-card">
         <div>
           <span class="fiche-tag">Année complète · DDETS31</span>
@@ -1321,6 +1375,90 @@
   </div>
 </section>
 
+<!-- ========== ADMINISTRATION (ADMIN UNIQUEMENT) ========== -->
+<section id="admin" data-page="admin">
+  <div class="container">
+    <h2>⚙️ Espace Administration</h2>
+    <p class="subtitle">Gérez les taux légaux, vos fiches pédagogiques, les comptes et votre mot de passe.</p>
+
+    <!-- 1. Paramètres légaux -->
+    <div class="admin-card">
+      <h3>📊 Paramètres légaux et taux (mis à jour pour tout le site)</h3>
+      <div class="grid">
+        <div><label for="adm-smic">SMIC horaire brut (€)</label><input type="number" id="adm-smic" step="0.01"></div>
+        <div><label for="adm-coeff">Coefficient Brut → Net (ex : 0.7812)</label><input type="number" id="adm-coeff" step="0.0001"></div>
+        <div><label for="adm-reduc">Réduction cotisations HC (%)</label><input type="number" id="adm-reduc" step="0.01"></div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn" onclick="sauverConfigAdmin()">💾 Enregistrer les taux</button>
+        <span id="adm-cfg-ok" style="color:var(--ok);font-weight:600"></span>
+      </div>
+    </div>
+
+    <!-- 2. Fiches pédagogiques -->
+    <div class="admin-card">
+      <h3>📚 Gérer les fiches pédagogiques</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Ajoutez ou modifiez des fiches (texte libre ou fichier PDF) sans toucher au code.</p>
+      <input type="hidden" id="adm-f-id">
+      <div class="grid">
+        <div><label for="adm-f-titre">Titre de la fiche *</label><input type="text" id="adm-f-titre" placeholder="ex : Nouveau barème d'entretien"></div>
+        <div><label for="adm-f-cat">Catégorie / Badge</label><input type="text" id="adm-f-cat" placeholder="ex : Rémunération · CCN"></div>
+        <div><label for="adm-f-ordre">Ordre d'affichage</label><input type="number" id="adm-f-ordre" value="1"></div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="adm-f-desc">Résumé court (affiché sur la carte)</label>
+        <input type="text" id="adm-f-desc" placeholder="Une phrase pour résumer la fiche…">
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div>
+          <label for="adm-f-type">Format de la fiche</label>
+          <select id="adm-f-type" onchange="majTypeFicheAdmin()">
+            <option value="html">Fiche rédigée sur le site (modifiable ici)</option>
+            <option value="pdf">Fichier PDF à envoyer depuis l'ordinateur</option>
+          </select>
+        </div>
+        <div id="adm-f-pdf-box" style="display:none">
+          <label for="adm-f-pdf">Choisir un fichier PDF</label>
+          <input type="file" id="adm-f-pdf" accept=".pdf">
+          <input type="hidden" id="adm-f-pdf-url">
+        </div>
+      </div>
+      <div id="adm-f-html-box" style="margin-top:12px">
+        <label for="adm-f-contenu">Contenu de la fiche (HTML ou texte)</label>
+        <textarea id="adm-f-contenu" style="width:100%;min-height:140px;padding:11px;border:2px solid #e0dcff;border-radius:10px;font-family:inherit" placeholder="Écrivez le contenu de votre fiche…"></textarea>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn" onclick="sauverFicheAdmin()">💾 Enregistrer la fiche</button>
+        <button type="button" class="btn btn-outline" onclick="viderFormFicheAdmin()">Nouvelle fiche</button>
+      </div>
+      <div id="adm-fiches-liste" style="margin-top:20px"></div>
+    </div>
+
+    <!-- 3. Gestion des comptes -->
+    <div class="admin-card">
+      <h3>👥 Comptes inscrits et abonnements</h3>
+      <p style="color:var(--muted);font-size:.9rem">Activez ou retirez un accès « Abonnée » manuellement en attendant le paiement en ligne.</p>
+      <div style="overflow-x:auto" id="adm-users-liste"></div>
+    </div>
+
+    <!-- 4. Mot de passe et aperçu -->
+    <div class="admin-card">
+      <h3>🔑 Mon mot de passe &amp; Aperçu du site</h3>
+      <div class="grid">
+        <div>
+          <label for="adm-new-mdp">Nouveau mot de passe (min. 6 caractères)</label>
+          <input type="password" id="adm-new-mdp" placeholder="••••••••">
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn" onclick="changerMdpAdmin()">🔒 Mettre à jour mon mot de passe</button>
+        <button type="button" class="btn btn-outline" onclick="basculerApercuGratuit()">👁️ Tester en vue Gratuite</button>
+        <button type="button" class="btn btn-danger" onclick="deconnexion()">🚪 Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ========== PIED DE PAGE ========== -->
 <footer>
   <div class="container">
@@ -1332,6 +1470,7 @@
 </footer>
 
 <!-- ========== SCRIPTS ========== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 /* ========== MES CONTRATS ========== */
@@ -2327,6 +2466,311 @@ async function envoyerAvis(){
 }
 
 afficherAvis();
+
+/* ========== CONNEXION SUPABASE & ADMINISTRATION ========== */
+const SUPABASE_URL = 'https://vtoqnuweuldqgbpjaqbm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_7vGuX82rGU5a8hRq0sV29w_bmFVHxNs';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let utilisateurActuel = null;
+let roleActuel = 'gratuit';
+let authMode = 'login';
+let fichesDb = [];
+
+/* Appliquer les droits sur le site */
+function appliquerDroits(){
+  const estAdmin = (roleActuel === 'admin');
+  const estAbonnee = (roleActuel === 'abonnee' || estAdmin);
+  document.body.classList.toggle('is-admin', estAdmin);
+  document.body.classList.toggle('connectee', !!utilisateurActuel);
+  if (utilisateurActuel) setMode(estAbonnee ? 'abonnee' : 'gratuit');
+
+  const btn = g('btn-auth');
+  if (utilisateurActuel) {
+    btn.textContent = estAdmin ? '⚙️ Admin' : '🚪 Déconnexion';
+    btn.onclick = estAdmin ? () => allerA('admin') : deconnexion;
+  } else {
+    btn.textContent = 'Se connecter';
+    btn.onclick = ouvrirAuth;
+  }
+}
+
+/* Charger la session au démarrage */
+async function chargerSession(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) {
+    utilisateurActuel = session.user;
+    const { data } = await sb.from('profiles').select('role').eq('id', session.user.id).single();
+    roleActuel = data ? data.role : 'gratuit';
+  } else {
+    utilisateurActuel = null;
+    roleActuel = 'gratuit';
+  }
+  appliquerDroits();
+  if (roleActuel === 'admin') chargerDonneesAdmin();
+}
+
+sb.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    const nouveau = prompt('Entrez votre nouveau mot de passe (6 caractères minimum) :');
+    if (nouveau && nouveau.length >= 6) {
+      sb.auth.updateUser({ password: nouveau }).then(({ error }) => {
+        alert(error ? 'Erreur : ' + error.message : 'Mot de passe mis à jour avec succès !');
+      });
+    }
+  }
+  chargerSession();
+});
+
+/* Fenêtre de connexion */
+function ouvrirAuth(){
+  setAuthMode('login');
+  g('modal-auth').classList.add('show');
+}
+function fermerAuth(){ g('modal-auth').classList.remove('show'); }
+
+function setAuthMode(m){
+  authMode = m;
+  g('auth-msg').style.display = 'none';
+  g('auth-mdp-box').style.display = (m === 'oublie') ? 'none' : 'block';
+  g('auth-titre').textContent = m === 'login' ? 'Connexion' : (m === 'signup' ? 'Créer un compte' : 'Mot de passe oublié');
+  g('auth-submit').textContent = m === 'login' ? 'Se connecter' : (m === 'signup' ? "S'inscrire" : 'Envoyer le lien');
+  g('lien-inscription').textContent = m === 'login' ? 'Créer un compte' : 'Déjà un compte ? Se connecter';
+}
+function basculerAuthInscription(){ setAuthMode(authMode === 'signup' ? 'login' : 'signup'); }
+
+function msgAuth(txt, ok = false){
+  const el = g('auth-msg');
+  el.textContent = txt;
+  el.style.color = ok ? 'var(--ok)' : 'var(--warn)';
+  el.style.display = 'block';
+}
+
+async function validerAuth(){
+  const email = g('auth-email').value.trim();
+  const password = g('auth-mdp').value;
+  if (!email) return msgAuth('Merci de saisir votre adresse e-mail.');
+
+  if (authMode === 'oublie') {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+    return error ? msgAuth(error.message) : msgAuth('E-mail envoyé ! Vérifiez votre boîte de réception.', true);
+  }
+  if (password.length < 6) return msgAuth('Le mot de passe doit contenir au moins 6 caractères.');
+
+  if (authMode === 'signup') {
+    const { error } = await sb.auth.signUp({ email, password });
+    return error ? msgAuth(error.message) : msgAuth('Compte créé ! Vérifiez vos e-mails ou connectez-vous.', true);
+  } else {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return msgAuth('E-mail ou mot de passe incorrect.');
+    fermerAuth();
+    await chargerSession();
+    if (roleActuel === 'admin') allerA('admin');
+  }
+}
+
+async function deconnexion(){
+  await sb.auth.signOut();
+  utilisateurActuel = null;
+  roleActuel = 'gratuit';
+  setMode('gratuit');
+  appliquerDroits();
+  if (location.hash === '#admin') allerA('accueil');
+}
+
+/* Charger config et fiches depuis Supabase */
+async function chargerConfigSupabase(){
+  const { data } = await sb.from('config').select('*').eq('id', 1).single();
+  if (data) {
+    SMIC_HORAIRE = parseFloat(data.smic_horaire);
+    TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE;
+    COEFF_NET = parseFloat(data.coeff_net);
+    if (g('h-reduc')) g('h-reduc').value = parseFloat(data.reduc_hc);
+  }
+}
+
+async function chargerFichesSupabase(){
+  const { data } = await sb.from('fiches').select('*').order('ordre', { ascending: true });
+  fichesDb = data || [];
+  const zone = g('fiches-db-grid');
+  if (!zone) return;
+  zone.innerHTML = fichesDb.map(f => `
+    <div class="fiche-card">
+      <div>
+        ${f.categorie ? `<span class="fiche-tag">${esc(f.categorie)}</span>` : ''}
+        <h4>${esc(f.titre)}</h4>
+        <p>${esc(f.description || '')}</p>
+      </div>
+      <div class="fiche-actions">
+        ${f.type === 'pdf'
+          ? `<a href="${esc(f.pdf_url)}" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>`
+          : `<button type="button" class="btn btn-sm" onclick="ouvrirFicheDb('${esc(f.id)}')">📄 Ouvrir la fiche</button>`}
+      </div>
+    </div>
+  `).join('');
+  if (roleActuel === 'admin') afficherFichesAdmin();
+}
+
+function ouvrirFicheDb(id){
+  const f = fichesDb.find(x => x.id === id);
+  if (!f) return;
+  g('modal-fiche-titre').textContent = f.titre;
+  g('modal-fiche-contenu').innerHTML = f.contenu_html || '';
+  g('modal-fiche').classList.add('show');
+}
+
+function imprimerFicheModale(){
+  g('print-simu').innerHTML = `
+    <div class="entete-pdf">
+      <div><strong>AssMat'Up &amp; Clair</strong><div style="color:#636e72;font-size:.9rem">Fiche pédagogique – CCN IDCC 3239</div></div>
+    </div>
+    <h2 style="text-align:left;margin-bottom:14px">${esc(g('modal-fiche-titre').textContent)}</h2>
+    <div>${g('modal-fiche-contenu').innerHTML}</div>
+  `;
+  document.body.classList.add('print-simu');
+  window.onafterprint = () => document.body.classList.remove('print-simu');
+  window.print();
+}
+
+/* Fonctions de l'espace Admin */
+async function chargerDonneesAdmin(){
+  const { data: cfg } = await sb.from('config').select('*').eq('id', 1).single();
+  if (cfg) {
+    g('adm-smic').value = cfg.smic_horaire;
+    g('adm-coeff').value = cfg.coeff_net;
+    g('adm-reduc').value = cfg.reduc_hc;
+  }
+  afficherFichesAdmin();
+
+  const { data: users } = await sb.from('profiles').select('*').order('email');
+  if (users) {
+    g('adm-users-liste').innerHTML = `
+      <table class="admin-table">
+        <tr><th>E-mail</th><th>Statut / Rôle</th></tr>
+        ${users.map(u => `
+          <tr>
+            <td>${esc(u.email)}</td>
+            <td>
+              <select onchange="changerRoleUser('${u.id}', this.value)">
+                <option value="gratuit" ${u.role === 'gratuit' ? 'selected' : ''}>Gratuite</option>
+                <option value="abonnee" ${u.role === 'abonnee' ? 'selected' : ''}>Abonnée</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Administratrice</option>
+              </select>
+            </td>
+          </tr>`).join('')}
+      </table>`;
+  }
+}
+
+async function sauverConfigAdmin(){
+  const smic = parseFloat(g('adm-smic').value);
+  const coeff = parseFloat(g('adm-coeff').value);
+  const reduc = parseFloat(g('adm-reduc').value);
+  const { error } = await sb.from('config').update({ smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc }).eq('id', 1);
+  if (error) return alert('Erreur : ' + error.message);
+  await chargerConfigSupabase();
+  g('adm-cfg-ok').textContent = '✔️ Enregistré !';
+  setTimeout(() => g('adm-cfg-ok').textContent = '', 3000);
+}
+
+function majTypeFicheAdmin(){
+  const t = g('adm-f-type').value;
+  g('adm-f-html-box').style.display = t === 'html' ? 'block' : 'none';
+  g('adm-f-pdf-box').style.display = t === 'pdf' ? 'block' : 'none';
+}
+function viderFormFicheAdmin(){
+  ['adm-f-id','adm-f-titre','adm-f-cat','adm-f-desc','adm-f-contenu','adm-f-pdf-url'].forEach(k => g(k).value = '');
+  g('adm-f-ordre').value = fichesDb.length + 1;
+  g('adm-f-type').value = 'html';
+  majTypeFicheAdmin();
+}
+function afficherFichesAdmin(){
+  if (!g('adm-fiches-liste')) return;
+  g('adm-fiches-liste').innerHTML = fichesDb.length ? `
+    <table class="admin-table">
+      <tr><th>Titre</th><th>Type</th><th>Actions</th></tr>
+      ${fichesDb.map(f => `
+        <tr>
+          <td><strong>${esc(f.titre)}</strong></td>
+          <td>${f.type.toUpperCase()}</td>
+          <td style="display:flex;gap:8px">
+            <button type="button" class="btn btn-sm btn-outline" onclick="editerFicheAdmin('${esc(f.id)}')">✏️</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="supprimerFicheAdmin('${esc(f.id)}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+    </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune fiche ajoutée depuis l\'espace Admin pour le moment.</p>';
+}
+function editerFicheAdmin(id){
+  const f = fichesDb.find(x => x.id === id);
+  if (!f) return;
+  g('adm-f-id').value = f.id;
+  g('adm-f-titre').value = f.titre;
+  g('adm-f-cat').value = f.categorie || '';
+  g('adm-f-desc').value = f.description || '';
+  g('adm-f-ordre').value = f.ordre || 1;
+  g('adm-f-type').value = f.type || 'html';
+  g('adm-f-contenu').value = f.contenu_html || '';
+  g('adm-f-pdf-url').value = f.pdf_url || '';
+  majTypeFicheAdmin();
+}
+async function sauverFicheAdmin(){
+  const id = g('adm-f-id').value || ('f_' + Date.now());
+  const titre = g('adm-f-titre').value.trim();
+  if (!titre) return alert('Le titre est obligatoire.');
+  const type = g('adm-f-type').value;
+  let pdf_url = g('adm-f-pdf-url').value;
+
+  if (type === 'pdf' && g('adm-f-pdf').files[0]) {
+    const file = g('adm-f-pdf').files[0];
+    const nom = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const { error: upErr } = await sb.storage.from('fiches').upload(nom, file);
+    if (upErr) return alert('Erreur envoi PDF : ' + upErr.message);
+    pdf_url = sb.storage.from('fiches').getPublicUrl(nom).data.publicUrl;
+  }
+
+  const { error } = await sb.from('fiches').upsert({
+    id, titre,
+    categorie: g('adm-f-cat').value.trim(),
+    description: g('adm-f-desc').value.trim(),
+    ordre: parseInt(g('adm-f-ordre').value) || 0,
+    type,
+    contenu_html: type === 'html' ? g('adm-f-contenu').value : null,
+    pdf_url: type === 'pdf' ? pdf_url : null
+  });
+  if (error) return alert('Erreur : ' + error.message);
+  viderFormFicheAdmin();
+  await chargerFichesSupabase();
+  alert('Fiche enregistrée !');
+}
+async function supprimerFicheAdmin(id){
+  if (!confirm('Supprimer cette fiche ?')) return;
+  await sb.from('fiches').delete().eq('id', id);
+  await chargerFichesSupabase();
+}
+
+async function changerRoleUser(id, role){
+  const { error } = await sb.from('profiles').update({ role }).eq('id', id);
+  if (error) alert('Erreur : ' + error.message);
+}
+
+async function changerMdpAdmin(){
+  const mdp = g('adm-new-mdp').value;
+  if (mdp.length < 6) return alert('Le mot de passe doit faire au moins 6 caractères.');
+  const { error } = await sb.auth.updateUser({ password: mdp });
+  if (error) return alert('Erreur : ' + error.message);
+  g('adm-new-mdp').value = '';
+  alert('Votre mot de passe a bien été modifié !');
+}
+
+function basculerApercuGratuit(){
+  const estGratuit = !document.body.classList.contains('premium');
+  setMode(estGratuit ? 'abonnee' : 'gratuit');
+  alert(estGratuit ? 'Retour en vue complète.' : 'Vous voyez maintenant le site comme une visiteuse gratuite.');
+}
+
+chargerConfigSupabase();
+chargerFichesSupabase();
+chargerSession();
 
 window.addEventListener('hashchange', naviguer);
 naviguer();

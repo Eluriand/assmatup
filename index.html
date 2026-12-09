@@ -322,6 +322,25 @@
     nav ul{flex-wrap:nowrap;justify-content:flex-start}
   }
   
+  /* Éditeur visuel (façon Word) et mise en forme des fiches */
+  .editor-toolbar{display:flex;gap:6px;flex-wrap:wrap;background:#f3f1ff;padding:8px 10px;border:2px solid #e0dcff;border-bottom:none;border-radius:10px 10px 0 0}
+  .editor-toolbar button{background:#fff;border:1px solid #d5d0ff;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--text)}
+  .editor-toolbar button:hover{background:var(--primary);color:#fff}
+  .editor-zone{min-height:190px;max-height:420px;overflow-y:auto;padding:14px;border:2px solid #e0dcff;border-radius:0 0 10px 10px;background:#fff;line-height:1.55;outline:none}
+  .editor-zone:focus{border-color:var(--primary)}
+
+  .fiche-contenu h2{font-size:1.15rem;color:#1b4d3e;margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid #e8f3ef;text-align:left}
+  .fiche-contenu p{margin-bottom:8px}
+  .fiche-contenu ul{margin:6px 0 10px 22px}
+  .fiche-contenu .intro{background:#f3f1ff;border-left:4px solid var(--primary);padding:10px 14px;border-radius:6px;margin-bottom:14px}
+  .fiche-contenu .formule{background:#f8f9fa;border:1px solid #dfe6e9;border-radius:8px;padding:8px 12px;font-weight:700;text-align:center;margin:10px 0}
+  .fiche-contenu .exemple{background:#fffdf2;border-left:4px solid #f1c40f;padding:10px 14px;border-radius:6px;margin:10px 0}
+  .fiche-contenu .exemple strong.titre{display:block;color:#a17700;margin-bottom:4px}
+  .fiche-contenu .alerte{background:#fff5f2;border-left:4px solid #e17055;padding:10px 14px;border-radius:6px;margin:10px 0}
+  .fiche-contenu table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem}
+  .fiche-contenu th,.fiche-contenu td{border:1px solid #dfe6e9;padding:7px 9px;text-align:left}
+  .fiche-contenu th{background:#1b4d3e;color:#fff}
+  
   </style>
 
 </head>
@@ -360,7 +379,7 @@
       <h3 id="modal-fiche-titre" style="color:var(--primary)"></h3>
       <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
     </div>
-    <div id="modal-fiche-contenu" style="line-height:1.6"></div>
+    <div id="modal-fiche-contenu" class="fiche-contenu" style="line-height:1.6"></div>
   </div>
 </div>
 
@@ -937,252 +956,7 @@
   <div class="container">
     <h2>Fiches pédagogiques</h2>
     <p class="subtitle">Des repères clairs et pratiques sur vos droits, vos calculs et votre métier</p>
-
-    <div class="fiches-grid" id="fiches-db-grid" style="margin-bottom:22px"></div>
-	
-	<div class="fiches-grid">
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Année complète · DDETS31</span>
-          <h4>Accueil sur 52 semaines : de l'embauche à la rupture</h4>
-          <p>Cas pratique complet (10 pages) : contrat, mensualisation, absences, heures complémentaires, congés payés (avec enfant à charge) et solde de tout compte.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-52-semaines.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Année incomplète · DDETS31</span>
-          <h4>Accueil sur 46 semaines ou moins : de l'embauche à la rupture</h4>
-          <p>Cas pratique complet (12 pages) : contrat sur 36 semaines, déduction d'absences, heures compl./majorées, CP (avec enfants à charge), régularisation annuelle et solde de tout compte.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-46-semaines.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Guide CDD · DDETS31</span>
-          <h4>Accueil régulier en remplacement d'un salarié absent</h4>
-          <p>Guide complet (22 pages, nov. 2024) sur le CDD de remplacement (terme précis ou imprécis) et l'accueil occasionnel : obligations, mensualisation, congés, rupture et prime de précarité.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="guide-cdd-remplacement.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir le guide (PDF)</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Cas particuliers · Mensualisation</span>
-          <h4>Contrats enseignants, périscolaires et plannings variables</h4>
-          <p>Formules et exemples chiffrés pour 4 cas concrets : 36 semaines (enseignant), rythme mixte école/vacances, cycle sur plusieurs semaines et planning sans jour fixe.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cas-particuliers.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Rémunération · DDETS31</span>
-          <h4>Mensualisation : calculer le salaire de l'assistant maternel</h4>
-          <p>Obligation légale, distinction 52 semaines vs 46 semaines ou moins, formules de calcul et majorations/minorations (3 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-mensualisation.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Heures en plus · Art. 110 CCN</span>
-          <h4>Heures complémentaires et majorées avec taux de majoration</h4>
-          <p>Seuils (jusqu'à 45 h et au-delà), taux de majoration minimum de 10 %, exemples chiffrés, exonérations et règle des 16 semaines.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-heures-majorees.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Absences · Art. 111 CCN</span>
-          <h4>Retenue de salaire en heures et en jours</h4>
-          <p>Méthode de la Cour de cassation expliquée pas à pas : calcul en heures vs en jours, exemples chiffrés (horaires fixes ou irréguliers) et pièges à éviter.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-retenue-salaire.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Année incomplète · DDETS31</span>
-          <h4>La régularisation de salaire (46 semaines ou moins)</h4>
-          <p>Régularisation prévisionnelle annuelle et définitive en fin de contrat, schémas explicatifs et deux exemples chiffrés (4 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-regularisation.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés 1/5 · DDETS31</span>
-          <h4>Synthèse congés payés (CDI 52 sem., 46 sem., CDD)</h4>
-          <p>Tableau comparatif complet : acquisition, périodes assimilées, fixation des dates, fractionnement et décompte en jours ouvrables (5 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cp-1-synthese.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés 2/5 · DDETS31</span>
-          <h4>Calcul des CP acquis : règles d'équivalences</h4>
-          <p>Les 3 méthodes détaillées (en mois, en semaines et en jours selon le rythme hebdomadaire) avec exemple chiffré (3 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cp-2-equivalences.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés 3/5 · DDETS31</span>
-          <h4>Règles de paiement de l'indemnité de congés payés (ICP)</h4>
-          <p>Quand et comment verser les CP selon le type de contrat (52 semaines, 3 modalités en année incomplète, CDD) avec exemple complet (3 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cp-3-paiement.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés 4/5 · DDETS31</span>
-          <h4>Calcul de l'ICP au cours du contrat de travail</h4>
-          <p>Comparaison pas à pas entre la méthode du dixième (10 %) et le maintien de salaire, avec tableaux chiffrés (5 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cp-4-calcul-icp.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés 5/5 · DDETS31</span>
-          <h4>Calcul de l'ICCP à la rupture du contrat</h4>
-          <p>Calcul de l'indemnité compensatrice de congés payés restants (10 % vs maintien de salaire) lors de la fin du contrat (4 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cp-5-calcul-iccp.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés · Jours ouvrables</span>
-          <h4>Le décompte des congés payés pris</h4>
-          <p>Règle du 1er jour d'absence à la veille de la reprise, tableau d'exemples concrets (semaine complète, jours isolés, temps partiel), jours fériés et arrêt maladie.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-decompte-cp.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Fériés &amp; CP · Art. 47 &amp; 48 CCN</span>
-          <h4>Jour férié pendant les congés payés (52 sem. vs 46 sem.)</h4>
-          <p>Comparaison claire entre année complète et année incomplète : règle des 5 jours ouvrables, récupération du jour restant et cas des semaines de non-accueil.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-ferie-conges.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés · Art. 48 CCN</span>
-          <h4>Congés enfants à charge et fractionnement</h4>
-          <p>Conditions d'attribution (2 jours par enfant de moins de 15 ans, +1 ou +2 jours pour fractionnement), impact sur la paie et conseils pour en profiter.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-conges-supplementaires.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Congés payés · Art. 48 &amp; 102 CCN</span>
-          <h4>Acquisition, calcul des jours ouvrables et pose des congés</h4>
-          <p>Période de référence, les 3 méthodes de calcul (mois, semaines, jours), fixation des dates avant le 1er mars, règle multi-employeurs et congés sans solde.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-acquisition-pose-cp.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Fin de contrat · Art. 121 CCN</span>
-          <h4>Calcul des indemnités de fin de contrat</h4>
-          <p>Ordre exact du solde de tout compte (salaire, régularisation, ICCP), calcul de l'indemnité de rupture (1/80e), cas du CDD (10 %) et documents obligatoires.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-indemnites-fin-contrat.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Jours fériés · Art. 47 CCN</span>
-          <h4>Jours fériés et planning sans jours fixes</h4>
-          <p>Règles du 1er mai et des fériés ordinaires (chômés, travaillés, pendant les CP), gestion sur planning variable sans jours fixes et modèle de clause.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-jours-feries.html" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">CDD · DDETS31</span>
-          <h4>Contrat à durée déterminée pour remplacement</h4>
-          <p>Cas de recours, terme précis ou imprécis, période d'essai, mensualisation obligatoire, fin du CDD et prime de précarité de 10 % (4 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-cdd-remplacement.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-
-      <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">MAM · DDETS31</span>
-          <h4>La Maison des Assistants Maternels (MAM)</h4>
-          <p>Agrément, responsabilité, statut juridique, délégation d'accueil (schéma inclus), repos et durée maximale de travail (3 pages).</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-mam.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>
-	  
-	  <div class="fiche-card">
-        <div>
-          <span class="fiche-tag">Sources juridiques · DDETS31</span>
-          <h4>Synthèse des sources juridiques applicables</h4>
-          <p>Tableau récapitulatif complet (11 pages) croisant la CCN IDCC 3239, le CASF et le Code du travail : contrat, essai, rémunération, absences, congés payés et rupture.</p>
-        </div>
-        <div class="fiche-actions">
-          <a href="fiche-sources-juridiques.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
-        </div>
-      </div>	  
-    </div>
+    <div class="fiches-grid" id="fiches-db-grid"></div>
   </div>
 </section>
 
@@ -1427,8 +1201,17 @@
         </div>
       </div>
       <div id="adm-f-html-box" style="margin-top:12px">
-        <label for="adm-f-contenu">Contenu de la fiche (HTML ou texte)</label>
-        <textarea id="adm-f-contenu" style="width:100%;min-height:140px;padding:11px;border:2px solid #e0dcff;border-radius:10px;font-family:inherit" placeholder="Écrivez le contenu de votre fiche…"></textarea>
+        <label>Contenu de la fiche (éditeur visuel)</label>
+        <div class="editor-toolbar">
+          <button type="button" onclick="cmdEditeur('bold')" title="Gras">B</button>
+          <button type="button" onclick="cmdEditeur('italic')" title="Italique"><em>I</em></button>
+          <button type="button" onclick="cmdEditeur('underline')" title="Souligné"><u>S</u></button>
+          <button type="button" onclick="cmdEditeur('formatBlock','H2')" title="Grand titre">Titre</button>
+          <button type="button" onclick="cmdEditeur('formatBlock','P')" title="Texte normal">Paragraphe</button>
+          <button type="button" onclick="cmdEditeur('insertUnorderedList')" title="Liste à puces">• Liste</button>
+          <button type="button" onclick="insererEncadreEditeur()" title="Ajouter un encadré exemple">📌 Encadré</button>
+        </div>
+        <div id="adm-f-editor" class="editor-zone fiche-contenu" contenteditable="true"></div>
       </div>
       <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
         <button type="button" class="btn" onclick="sauverFicheAdmin()">💾 Enregistrer la fiche</button>
@@ -2678,8 +2461,18 @@ function majTypeFicheAdmin(){
   g('adm-f-html-box').style.display = t === 'html' ? 'block' : 'none';
   g('adm-f-pdf-box').style.display = t === 'pdf' ? 'block' : 'none';
 }
+function cmdEditeur(cmd, val = null){
+  g('adm-f-editor').focus();
+  document.execCommand(cmd, false, val);
+}
+function insererEncadreEditeur(){
+  g('adm-f-editor').focus();
+  document.execCommand('insertHTML', false, '<div class="exemple"><strong>À retenir / Exemple :</strong> écrivez votre texte ici…</div><p><br></p>');
+}
+
 function viderFormFicheAdmin(){
-  ['adm-f-id','adm-f-titre','adm-f-cat','adm-f-desc','adm-f-contenu','adm-f-pdf-url'].forEach(k => g(k).value = '');
+  ['adm-f-id','adm-f-titre','adm-f-cat','adm-f-desc','adm-f-pdf-url'].forEach(k => g(k).value = '');
+  g('adm-f-editor').innerHTML = '';
   g('adm-f-ordre').value = fichesDb.length + 1;
   g('adm-f-type').value = 'html';
   majTypeFicheAdmin();
@@ -2698,7 +2491,7 @@ function afficherFichesAdmin(){
             <button type="button" class="btn btn-sm btn-danger" onclick="supprimerFicheAdmin('${esc(f.id)}')">🗑️</button>
           </td>
         </tr>`).join('')}
-    </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune fiche ajoutée depuis l\'espace Admin pour le moment.</p>';
+    </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune fiche pour le moment.</p>';
 }
 function editerFicheAdmin(id){
   const f = fichesDb.find(x => x.id === id);
@@ -2709,9 +2502,10 @@ function editerFicheAdmin(id){
   g('adm-f-desc').value = f.description || '';
   g('adm-f-ordre').value = f.ordre || 1;
   g('adm-f-type').value = f.type || 'html';
-  g('adm-f-contenu').value = f.contenu_html || '';
+  g('adm-f-editor').innerHTML = f.contenu_html || '';
   g('adm-f-pdf-url').value = f.pdf_url || '';
   majTypeFicheAdmin();
+  g('adm-f-titre').scrollIntoView({behavior:'smooth', block:'center'});
 }
 async function sauverFicheAdmin(){
   const id = g('adm-f-id').value || ('f_' + Date.now());
@@ -2734,7 +2528,7 @@ async function sauverFicheAdmin(){
     description: g('adm-f-desc').value.trim(),
     ordre: parseInt(g('adm-f-ordre').value) || 0,
     type,
-    contenu_html: type === 'html' ? g('adm-f-contenu').value : null,
+    contenu_html: type === 'html' ? g('adm-f-editor').innerHTML : null,
     pdf_url: type === 'pdf' ? pdf_url : null
   });
   if (error) return alert('Erreur : ' + error.message);

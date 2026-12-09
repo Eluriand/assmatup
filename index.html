@@ -341,6 +341,9 @@
   .fiche-contenu th,.fiche-contenu td{border:1px solid #dfe6e9;padding:7px 9px;text-align:left}
   .fiche-contenu th{background:#1b4d3e;color:#fff}
   
+  .user-only{display:none !important}
+  body.connectee .user-only{display:inline-block !important}
+  
   </style>
 
 </head>
@@ -401,6 +404,7 @@
         <li><a href="#biographie">Biographie</a></li>
         <li><a href="#avis">Avis</a></li>
         <li><a href="#faq">FAQ</a></li>
+		<li class="user-only"><a href="#profil">👤 Profil</a></li>
         <li class="admin-only"><a href="#admin">⚙️ Admin</a></li>
       </ul>
       <button type="button" class="btn" id="btn-auth" onclick="ouvrirAuth()">Se connecter</button>
@@ -1152,6 +1156,63 @@
   </div>
 </section>
 
+<!-- ========== MON PROFIL (UTILISATEUR CONNECTÉ) ========== -->
+<section id="profil" data-page="profil">
+  <div class="container">
+    <h2>👤 Mon Profil</h2>
+    <p class="subtitle">Vos informations professionnelles sont enregistrées pour pré-remplir vos futurs contrats.</p>
+
+    <!-- Statut du compte -->
+    <div class="admin-card">
+      <h3>📌 Mon compte</h3>
+      <p><strong>Adresse e-mail :</strong> <span id="prof-email">—</span></p>
+      <p style="margin-top:6px"><strong>Statut :</strong> <span id="prof-statut" class="fiche-tag">Gratuit</span></p>
+      <div id="prof-upgrade" style="margin-top:14px">
+        <a href="#tarifs" class="btn btn-sm">💎 Passer à l'offre Abonnée</a>
+      </div>
+    </div>
+
+    <!-- Informations AssMat -->
+    <div class="admin-card">
+      <h3>👩‍👧‍👦 Mes informations professionnelles (pré-remplissage des contrats)</h3>
+      <div class="grid">
+        <div><label for="p-assmat">Nom et prénom</label><input type="text" id="p-assmat" placeholder="ex : Danielle Martin"></div>
+        <div><label for="p-agrement">Référence de l'agrément</label><input type="text" id="p-agrement"></div>
+        <div><label for="p-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="p-dateAgrement"></div>
+        <div><label for="p-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="p-capacite" min="1" max="4" placeholder="ex : 4"></div>
+        <div><label for="p-assuranceRC">Assurance RC Pro (compagnie + n° police)</label><input type="text" id="p-assuranceRC"></div>
+        <div><label for="p-assuranceAuto">Assurance auto (si transport)</label><input type="text" id="p-assuranceAuto"></div>
+        <div><label for="p-adresseAssmat">Adresse</label><input type="text" id="p-adresseAssmat"></div>
+        <div><label for="p-cpAssmat">Code postal</label><input type="text" id="p-cpAssmat"></div>
+        <div><label for="p-villeAssmat">Ville</label><input type="text" id="p-villeAssmat"></div>
+        <div><label for="p-telephoneAssmat">Téléphone</label><input type="tel" id="p-telephoneAssmat"></div>
+        <div><label for="p-emailAssmat">E-mail professionnel</label><input type="email" id="p-emailAssmat"></div>
+        <div>
+          <label for="p-typeLieu">Lieu d'accueil</label>
+          <select id="p-typeLieu">
+            <option value="Au domicile du salarié">Au domicile du salarié</option>
+            <option value="Dans une maison d'assistants maternels (MAM)">Dans une maison d'assistants maternels (MAM)</option>
+          </select>
+        </div>
+        <div><label for="p-lieuAccueil">Adresse du lieu d'accueil (si MAM)</label><input type="text" id="p-lieuAccueil" placeholder="Laisser vide si domicile"></div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn" onclick="sauverProfilAssmat()">💾 Enregistrer mes informations</button>
+        <span id="prof-ok" style="color:var(--ok);font-weight:600"></span>
+      </div>
+    </div>
+
+    <!-- Mot de passe -->
+    <div class="admin-card">
+      <h3>🔑 Modifier mon mot de passe</h3>
+      <div class="grid">
+        <div><label for="prof-new-mdp">Nouveau mot de passe (min. 6 caractères)</label><input type="password" id="prof-new-mdp" placeholder="••••••••"></div>
+      </div>
+      <button type="button" class="btn" style="margin-top:14px" onclick="changerMdpProfil()">🔒 Mettre à jour mon mot de passe</button>
+    </div>
+  </div>
+</section>
+
 <!-- ========== ADMINISTRATION (ADMIN UNIQUEMENT) ========== -->
 <section id="admin" data-page="admin">
   <div class="container">
@@ -1342,7 +1403,7 @@ function majSemainesContrat(){
   g('k-semaines-box').style.display = g('k-type').value === 'incomplete' ? 'block' : 'none';
 }
 function ouvrirFormContrat(id){
-  const c = id ? lireContrats().find(x => x.id === id) : {};
+  const c = id ? lireContrats().find(x => x.id === id) : { ...profilAssmat };
   g('k-id').value = c.id || '';
   CHAMPS.forEach(k => { if (g('k-' + k)) g('k-' + k).value = c[k] || ''; });
   if (!c.type)               g('k-type').value = 'complete';
@@ -2260,6 +2321,8 @@ let utilisateurActuel = null;
 let roleActuel = 'gratuit';
 let authMode = 'login';
 let fichesDb = [];
+let profilAssmat = {};
+const CHAMPS_PROFIL = ['assmat','agrement','dateAgrement','capacite','assuranceRC','assuranceAuto','adresseAssmat','cpAssmat','villeAssmat','telephoneAssmat','emailAssmat','typeLieu','lieuAccueil'];
 
 /* Appliquer les droits sur le site */
 function appliquerDroits(){
@@ -2291,6 +2354,8 @@ async function chargerSession(){
     roleActuel = 'gratuit';
   }
   appliquerDroits();
+  if (utilisateurActuel) chargerProfilAssmat();
+else profilAssmat = {};
   if (roleActuel === 'admin') chargerDonneesAdmin();
 }
 
@@ -2365,7 +2430,7 @@ async function deconnexion(){
   roleActuel = 'gratuit';
   setMode('gratuit');
   appliquerDroits();
-  if (location.hash === '#admin') allerA('accueil');
+  if (location.hash === '#admin' || location.hash === '#profil')
 }
 
 /* Charger config et fiches depuis Supabase */
@@ -2571,6 +2636,39 @@ function basculerApercuGratuit(){
   const estGratuit = !document.body.classList.contains('premium');
   setMode(estGratuit ? 'abonnee' : 'gratuit');
   alert(estGratuit ? 'Retour en vue complète.' : 'Vous voyez maintenant le site comme une visiteuse gratuite.');
+}
+
+async function chargerProfilAssmat(){
+  g('prof-email').textContent = utilisateurActuel.email;
+  const labels = { admin: 'Administratrice', abonnee: 'Abonnée', gratuit: 'Compte gratuit (Découverte)' };
+  g('prof-statut').textContent = labels[roleActuel] || 'Compte gratuit';
+  g('prof-upgrade').style.display = (roleActuel === 'gratuit') ? 'block' : 'none';
+
+  const { data } = await sb.from('profil_assmat').select('donnees').eq('id', utilisateurActuel.id).single();
+  profilAssmat = (data && data.donnees) ? data.donnees : {};
+  CHAMPS_PROFIL.forEach(k => { if (g('p-' + k)) g('p-' + k).value = profilAssmat[k] || ''; });
+  if (!profilAssmat.typeLieu) g('p-typeLieu').value = 'Au domicile du salarié';
+  if (!profilAssmat.emailAssmat) g('p-emailAssmat').value = utilisateurActuel.email;
+}
+
+async function sauverProfilAssmat(){
+  if (!utilisateurActuel) return;
+  const donnees = {};
+  CHAMPS_PROFIL.forEach(k => { if (g('p-' + k)) donnees[k] = g('p-' + k).value.trim(); });
+  const { error } = await sb.from('profil_assmat').upsert({ id: utilisateurActuel.id, donnees });
+  if (error) return alert('Erreur : ' + error.message);
+  profilAssmat = donnees;
+  g('prof-ok').textContent = '✔️ Profil enregistré !';
+  setTimeout(() => g('prof-ok').textContent = '', 3000);
+}
+
+async function changerMdpProfil(){
+  const mdp = g('prof-new-mdp').value;
+  if (mdp.length < 6) return alert('Le mot de passe doit faire au moins 6 caractères.');
+  const { error } = await sb.auth.updateUser({ password: mdp });
+  if (error) return alert('Erreur : ' + error.message);
+  g('prof-new-mdp').value = '';
+  alert('Votre mot de passe a bien été modifié !');
 }
 
 chargerConfigSupabase();

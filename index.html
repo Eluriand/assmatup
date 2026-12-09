@@ -288,6 +288,14 @@
   .fiche-card p{color:var(--muted);font-size:.93rem;margin-bottom:18px}
   .fiche-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   
+  /* Encadré d'aide */
+  .aide-box{display:none;background:#fffdf2;border:2px solid #ffeaa7;border-radius:var(--radius);padding:20px 24px;margin-bottom:22px;font-size:.93rem}
+  .aide-box.show{display:block}
+  .aide-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .aide-box-head h4{color:#a17700;font-size:1.1rem;margin:0}
+  .aide-box ul{margin:8px 0 0 20px}
+  .aide-box li{margin-bottom:8px;color:var(--text)}
+  
   </style>
 
 </head>
@@ -627,6 +635,7 @@
       <div class="espace-head">
         <h3>👶 Mes enfants accueillis</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sm btn-outline" onclick="g('aide-contrats').classList.toggle('show')">❓ Aide</button>
           <button class="btn btn-sm btn-outline" onclick="sauvegarderContrats()" title="Télécharger une copie de vos fiches">💾 Sauvegarder</button>
           <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
           <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
@@ -634,7 +643,22 @@
         </div>
       </div>
 
-      <!-- Formulaire d'ajout / modification -->
+      <!-- Guide d'aide Mes contrats -->
+      <div class="aide-box no-print" id="aide-contrats">
+        <div class="aide-box-head">
+          <h4>💡 Comment utiliser l'espace « Mes contrats » ?</h4>
+          <button class="btn btn-sm btn-outline" onclick="g('aide-contrats').classList.remove('show')">✖ Fermer</button>
+        </div>
+        <ul>
+          <li><strong>➕ Nouveau contrat / ✏️ Modifier :</strong> renseignez au minimum le prénom de l'enfant, les heures par semaine et votre <strong>taux horaire net</strong> (le brut se calcule tout seul si vous laissez la case vide). Les sections avec une flèche (<em>Employeur 2</em>, <em>Tableau d'adaptation</em>) sont facultatives et s'ouvrent d'un clic.</li>
+          <li><strong>🧮 Utiliser :</strong> envoie automatiquement les chiffres de l'enfant (heures, semaines, taux, mensualisation) dans les 5 simulateurs pour vous éviter de tout retaper.</li>
+          <li><strong>📄 Contrat :</strong> génère le contrat complet (11 articles + 7 annexes sur pages séparées), prêt à imprimer ou enregistrer en PDF A4. <em>Astuce : dans la fenêtre d'impression, décochez « En-têtes et pieds de page » pour ne pas afficher la date et l'adresse web.</em></li>
+          <li><strong>📅 Annexe 7 :</strong> imprime uniquement le relevé mensuel d'heures et d'indemnités (1 page) à remettre aux parents avant la déclaration Pajemploi.</li>
+          <li><strong>🔒 Confidentialité &amp; Sauvegarde (💾 / 📂) :</strong> vos fiches restent enregistrées <strong>uniquement sur votre appareil</strong> (aucune donnée des familles n'est envoyée sur internet). Pensez à cliquer sur <strong>💾 Sauvegarder</strong> de temps en temps, ou avant de changer d'ordinateur/téléphone, puis sur <strong>📂 Restaurer</strong> pour tout recharger.</li>
+        </ul>
+      </div>
+	  
+	  <!-- Formulaire d'ajout / modification -->
       <div class="form-contrat" id="form-contrat">
         <h3 id="form-titre" style="margin-bottom:16px">Nouveau contrat</h3>
         <input type="hidden" id="k-id">

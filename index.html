@@ -2342,8 +2342,14 @@ async function validerAuth(){
   if (password.length < 6) return msgAuth('Le mot de passe doit contenir au moins 6 caractères.');
 
   if (authMode === 'signup') {
-    const { error } = await sb.auth.signUp({ email, password });
-    return error ? msgAuth(error.message) : msgAuth('Compte créé ! Vérifiez vos e-mails ou connectez-vous.', true);
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) return msgAuth(error.message);
+    if (data && data.session) {
+      fermerAuth();
+      await chargerSession();
+      return alert('Bienvenue ! Votre compte a bien été créé et vous êtes connectée.');
+    }
+    return msgAuth('Compte créé ! Vous pouvez maintenant vous connecter.', true);
   } else {
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return msgAuth('E-mail ou mot de passe incorrect.');

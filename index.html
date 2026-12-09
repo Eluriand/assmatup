@@ -2476,8 +2476,8 @@ function appliquerDroits(){
 
   const btn = g('btn-auth');
   if (utilisateurActuel) {
-    btn.textContent = estAdmin ? '⚙️ Admin' : '🚪 Déconnexion';
-    btn.onclick = estAdmin ? () => allerA('admin') : deconnexion;
+    btn.textContent = '🚪 Déconnexion';
+    btn.onclick = deconnexion;
   } else {
     btn.textContent = 'Se connecter';
     btn.onclick = ouvrirAuth;

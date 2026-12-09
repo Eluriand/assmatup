@@ -19,7 +19,2144 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:var(--primary);text-decoration:none}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AssMat'Up & Clair – Simulateurs pour assistantes maternelles</title>
+<meta name="description" content="Simulateurs de calcul pour assistantes maternelles : mensualisation, congés payés, régularisation, absences, heures complémentaires.">
+<style>
+  /* Sélecteur de vue (pour la créatrice) */
+  body.premium .tab .lock{display:none}
+  .mode-switch{position:fixed;bottom:20px;right:20px;z-index:100;background:#2d3436;color:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;font-size:.9rem}
+  .mode-switch button{border:none;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;background:transparent;color:#dfe6e9;font-size:.9rem}
+  .mode-switch button.on{background:var(--primary);color:#fff}
+
+  :root{
+    --primary:#6c5ce7; --primary-dark:#5243c2; --accent:#fd79a8;
+    --bg:#f8f7ff; --text:#2d3436; --muted:#636e72; --card:#fff;
+    --ok:#00b894; --warn:#e17055; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
   a{color:var(--primary);text-decoration:none}
+  .container{max-width:1100px;margin:auto;padding:0 20px}
+
+  /* Header */
+  header{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.05);position:sticky;top:0;z-index:10}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+  .logo{font-weight:800;font-size:1.4rem;color:var(--primary)}
+  .logo span{color:var(--accent)}
+  nav ul{display:flex;gap:16px;font-size:.95rem;list-style:none}
+  nav ul a{color:var(--text);font-weight:500}
+  .btn{display:inline-block;background:var(--primary);color:#fff;padding:10px 22px;border-radius:999px;border:none;font-weight:600;cursor:pointer;font-size:1rem;transition:.2s}
+  .btn:hover{background:var(--primary-dark)}
+  .btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+  .btn-outline:hover{background:var(--primary);color:#fff}
+
+  /* Hero */
+  .hero{padding:80px 0 60px;text-align:center;background:linear-gradient(135deg,#f8f7ff 0%,#ffeef5 100%)}
+  .hero h1{font-size:2.6rem;line-height:1.2;margin-bottom:18px}
+  .hero h1 em{color:var(--primary);font-style:normal}
+  .hero p{font-size:1.15rem;color:var(--muted);max-width:680px;margin:0 auto 30px}
+  .hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .badges{margin-top:30px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+
+  section{padding:70px 0}
+  h2{font-size:2rem;text-align:center;margin-bottom:10px}
+  .subtitle{text-align:center;color:var(--muted);margin-bottom:40px}
+
+  /* Simulateurs */
+  .tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:30px}
+  .tab{background:#fff;border:2px solid #e0dcff;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--text);font-size:.95rem}
+  .tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .tab .lock{font-size:.8rem;margin-left:4px}
+  .panel{display:none;background:var(--card);border-radius:var(--radius);padding:30px;box-shadow:0 6px 30px rgba(108,92,231,.08);position:relative}
+  .panel.active{display:block}
+  .panel h3{margin-bottom:6px}
+  .panel .desc{color:var(--muted);margin-bottom:22px;font-size:.95rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+  label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+  input,select{width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem}
+  input:focus,select:focus{outline:none;border-color:var(--primary)}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+  .result{margin-top:24px;background:#f3f1ff;border-left:5px solid var(--primary);padding:18px 20px;border-radius:10px;display:none}
+  .result.show{display:block}
+  .result .big{font-size:1.6rem;font-weight:800;color:var(--primary)}
+  .result ul{margin:10px 0 0 20px}
+  .result .note{font-size:.85rem;color:var(--muted);margin-top:10px}
+
+  /* Verrou premium */
+  .locked-overlay{position:absolute;inset:0;background:rgba(255,255,255,.88);backdrop-filter:blur(3px);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2}
+  .locked-overlay h4{font-size:1.3rem;margin:10px 0}
+  .locked-overlay p{color:var(--muted);margin-bottom:18px;max-width:420px}
+  body.premium .locked-overlay{display:none}
+
+  /* Tarifs */
+  .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+  .plan{background:#fff;border-radius:var(--radius);padding:32px 26px;box-shadow:0 6px 30px rgba(0,0,0,.05);text-align:center;position:relative}
+  .plan.featured{border:3px solid var(--primary);transform:scale(1.03)}
+  .plan .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:4px 14px;border-radius:999px;font-size:.8rem;font-weight:700}
+  .plan .price{font-size:2.4rem;font-weight:800;margin:12px 0}
+  .plan .price small{font-size:1rem;color:var(--muted);font-weight:500}
+  .plan ul{list-style:none;text-align:left;margin:20px 0 26px}
+  .plan li{padding:6px 0;border-bottom:1px solid #f0f0f0}
+  .plan li.no{color:#b2bec3;text-decoration:line-through}
+
+  /* Fonctionnalités */
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+  .feature{background:#fff;padding:26px;border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.04)}
+  .feature .ico{font-size:2rem}
+  .feature h4{margin:10px 0 6px}
+  .feature p{color:var(--muted);font-size:.95rem}
+  .soon{display:inline-block;background:#ffeaa7;color:#a17700;font-size:.75rem;padding:2px 8px;border-radius:6px;font-weight:700;margin-left:6px}
+
+  /* FAQ */
+  details{background:#fff;border-radius:10px;padding:16px 20px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  summary{font-weight:600;cursor:pointer}
+  details p{margin-top:10px;color:var(--muted)}
+
+  footer{background:#2d3436;color:#dfe6e9;padding:40px 0;font-size:.9rem}
+  footer .disclaimer{background:rgba(255,255,255,.06);padding:14px;border-radius:10px;margin-bottom:20px}
+
+  @media(max-width:700px){
+    nav ul{display:none}
+    .hero h1{font-size:1.9rem}
+    .plan.featured{transform:none}
+  }
+  /* Espace Mes contrats */
+  .espace{position:relative;background:var(--card);border-radius:var(--radius);padding:30px;box-shadow:0 6px 30px rgba(108,92,231,.08);min-height:380px}
+  .espace-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .contrats-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .contrat-card{border:2px solid #e0dcff;border-radius:var(--radius);padding:20px;background:#fff}
+  .contrat-card.actif{border-color:var(--primary);background:#f3f1ff}
+  .contrat-card h4{font-size:1.2rem;margin-bottom:2px}
+  .contrat-card .meta{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+  .contrat-card .chiffres{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.85rem;margin-bottom:12px}
+  .contrat-card .chiffres strong{display:block;color:var(--primary);font-size:1.05rem}
+  .contrat-card .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn-sm{padding:6px 14px;font-size:.85rem}
+  .btn-danger{background:transparent;border:2px solid var(--warn);color:var(--warn)}
+  .btn-danger:hover{background:var(--warn);color:#fff}
+  .vide{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 20px;border:2px dashed #e0dcff;border-radius:var(--radius)}
+  .form-contrat{display:none;background:#f8f7ff;border-radius:var(--radius);padding:24px;margin-bottom:24px;scroll-margin-top:80px}
+  .form-contrat.show{display:block}
+  .form-contrat textarea{width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:70px}
+  .bandeau-actif{display:none;background:#f3f1ff;border:2px solid var(--primary);border-radius:var(--radius);padding:12px 18px;margin-bottom:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .bandeau-actif.show{display:flex}
+  body:not(.premium) .bandeau-actif{display:none !important}
+  
+  /* Retour à l'accueil */
+  html{scroll-behavior:smooth}
+  section{scroll-margin-top:70px}
+  .retour-haut{position:fixed;bottom:20px;left:20px;z-index:100;width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;font-size:1.4rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.3s}
+  .retour-haut.show{opacity:1;pointer-events:auto}
+  .retour-haut:hover{background:var(--primary-dark)}
+  
+  /* Pages séparées */
+  section[data-page]{display:none}
+  section[data-page].page-active{display:block}
+  section[data-page]:not(.hero).page-active{min-height:60vh}
+  nav ul a.actif{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:2px}
+  .retour-haut{border:none;cursor:pointer}
+
+  /* Menu visible aussi sur téléphone */
+  @media(max-width:700px){
+    nav{flex-wrap:wrap}
+    nav ul{display:flex;order:3;width:100%;overflow-x:auto;gap:18px;padding-top:10px;font-size:.9rem;white-space:nowrap}
+  }
+  
+  /* Aperçu du contrat */
+  .contrat-apercu{display:none;margin-top:28px;border-top:2px solid #e0dcff;padding-top:24px}
+  .contrat-apercu.show{display:block}
+  .apercu-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .contrat-doc{background:#fff;border:1px solid #dfe6e9;border-radius:10px;padding:36px;color:#2d3436;line-height:1.55;font-size:.95rem}
+  .contrat-doc .avert{background:#fff8e1;border-left:4px solid #f39c12;padding:10px 14px;margin-bottom:20px;font-size:.88rem}
+  .contrat-doc h3{text-align:center;font-size:1.35rem;margin-bottom:4px;color:var(--primary)}
+  .contrat-doc .sous-titre{text-align:center;color:var(--muted);margin-bottom:24px;font-size:.9rem}
+  .contrat-doc h4{margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e0dcff;color:var(--primary-dark);font-size:1.05rem}
+  .contrat-doc p{margin-bottom:8px}
+  .contrat-doc ul{margin:6px 0 10px 20px}
+  .signatures{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:34px;page-break-inside:avoid}
+  .signatures div{border-top:1px solid #b2bec3;padding-top:10px;min-height:90px;font-size:.9rem}
+
+  /* Mise en page pour l'impression / PDF (Contrat + Simulateurs) */
+  @media print{
+    @page{size:A4 portrait;margin:0}
+    body{background:#fff;padding:15mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .saut-page{page-break-before:always;break-before:page;padding-top:15mm}
+
+    /* 1. Impression d'un simulateur */
+    body.print-simu > *:not(#print-simu){display:none !important}
+    body.print-simu #print-simu{display:block !important;padding:10px;color:#2d3436}
+    #print-simu .entete-pdf{border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+    #print-simu .entete-pdf strong{font-size:1.3rem;color:var(--primary)}
+    #print-simu .result{display:block;margin-top:16px}
+    #print-simu .avert-pdf{margin-top:24px;padding:12px;background:#f8f7ff;border-radius:8px;font-size:.82rem;color:#636e72}
+
+    /* 2. Impression du contrat (masque tout le reste du site) */
+    header,footer,.mode-switch,.retour-haut,section[data-page]:not(#contrats),
+    #contrats .container > h2,#contrats .container > .subtitle,
+    .espace-head,.form-contrat,.contrats-liste,.no-print{display:none !important}
+
+    #contrats{padding:0 !important}
+    #contrats .container{max-width:100%;padding:0}
+    .espace{box-shadow:none !important;padding:0 !important;background:transparent !important;min-height:0 !important}
+    .contrat-apercu{margin:0 !important;border:none !important;padding:0 !important}
+    .contrat-doc{border:none !important;padding:0 !important}
+
+    /* 3. Sauts de page et coupures propres */
+    .saut-page{page-break-before:always;break-before:page}
+    .contrat-doc h3,.contrat-doc h4{page-break-after:avoid;break-after:avoid}
+    .contrat-doc tr,.contrat-doc .encadre-info,.signatures{page-break-inside:avoid;break-inside:avoid}
+    .contrat-doc p,.contrat-doc li{orphans:3;widows:3}
+  }
+  
+  /* Sélecteur Brut / Net */
+  .unite-switch{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .unite-switch span{font-weight:600;font-size:.95rem;color:var(--muted)}
+  .unite-btn{background:#fff;border:2px solid #e0dcff;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--text)}
+  .unite-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .res-duo{display:flex;gap:28px;flex-wrap:wrap;margin:8px 0 4px}
+  .res-duo small{display:block;font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase}
+  
+  /* Export PDF des simulateurs */
+  #print-simu{display:none}
+  body:not(.premium) .btn-pdf{display:none}
+  
+  /* Mise en page du modèle de contrat */
+  .contrat-entete{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b4d3e;padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .contrat-doc table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:.88rem}
+  .contrat-doc th{background:#1b4d3e;color:#fff;text-align:left;padding:7px 9px}
+  .contrat-doc td{border:1px solid #dfe6e9;padding:7px 9px;vertical-align:top}
+  .contrat-doc .encadre-info{background:#f0f7f4;border-left:4px solid #1b4d3e;padding:10px 14px;margin:12px 0;font-size:.88rem}
+  
+  .adapt-form-table{width:100%;border-collapse:collapse;font-size:.85rem}
+  .adapt-form-table th,.adapt-form-table td{border:1px solid #e0dcff;padding:5px}
+  .adapt-form-table input{padding:6px 8px;font-size:.85rem}
+  
+  /* Biographie et Avis */
+  .bio-card{background:#fff;border-radius:var(--radius);padding:34px;box-shadow:0 6px 30px rgba(108,92,231,.08);display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-bottom:40px}
+  .bio-themes-titre{text-align:center;font-size:1.5rem;margin:10px 0 24px;color:var(--text)}
+  .bio-texte{flex:1;min-width:250px}
+  .bio-texte h3{font-size:1.4rem;color:var(--primary);margin-bottom:8px}
+  .bio-texte p{margin-bottom:12px;color:var(--text)}
+  .avis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:36px}
+  .avis-card{background:#fff;border-radius:var(--radius);padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.05)}
+  .avis-card .etoiles{color:#f1c40f;font-size:1.1rem;margin-bottom:8px}
+  .avis-card p{color:var(--muted);font-size:.95rem;margin-bottom:12px;font-style:italic}
+  .avis-card .auteur{font-weight:700;font-size:.9rem;color:var(--text)}
+  .avis-form{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:0 6px 30px rgba(108,92,231,.08);max-width:650px;margin:auto}
+  .etoiles-select{display:flex;gap:6px;font-size:1.8rem;cursor:pointer;margin-bottom:10px}
+  .etoiles-select span{color:#dfe6e9;transition:.15s}
+  .etoiles-select span.on{color:#f1c40f}
+  
+  /* Nouvelle page d'accueil */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-bottom:50px}
+  .step{background:#fff;padding:26px;border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.04);position:relative}
+  .step-num{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .step h4{margin-bottom:6px;font-size:1.1rem}
+  .step p{color:var(--muted);font-size:.95rem}
+
+  .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:50px}
+  .quick-card{display:block;background:#fff;border:2px solid #e0dcff;border-radius:var(--radius);padding:22px;color:var(--text);transition:.2s}
+  .quick-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 8px 24px rgba(108,92,231,.12)}
+  .quick-card .ico{font-size:1.8rem;margin-bottom:8px}
+  .quick-card h4{color:var(--primary);margin-bottom:4px}
+  .quick-card p{color:var(--muted);font-size:.9rem}
+
+  .duo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+  .duo-card{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.04);border-top:4px solid var(--primary)}
+  .duo-card.accent{border-top-color:var(--accent)}
+  .duo-card h3{margin-bottom:12px;font-size:1.25rem}
+  .duo-card ul{margin-left:18px;color:var(--muted)}
+  .duo-card li{margin-bottom:6px}
+  
+  /* Photos dans la biographie */
+  .bio-card{flex-direction:column;align-items:center}
+  .bio-avatar{width:288px;height:288px;overflow:hidden;background:none}
+  .bio-avatar img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
+  .bio-galerie{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:40px}
+  .bio-galerie img{width:100%;height:220px;object-fit:cover;border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  
+  /* Résumé et moyenne des avis */
+  .avis-resume{background:#fff;border-radius:var(--radius);padding:24px 28px;box-shadow:0 6px 30px rgba(108,92,231,.08);max-width:720px;margin:0 auto 32px;display:flex;gap:30px;align-items:center;flex-wrap:wrap}
+  .avis-moy{text-align:center;min-width:150px;flex:0 0 auto}
+  .avis-moy .score{font-size:2.6rem;font-weight:800;color:var(--primary);line-height:1.1}
+  .avis-moy .score small{font-size:1.1rem;color:var(--muted);font-weight:600}
+  .avis-moy .etoiles{color:#f1c40f;font-size:1.3rem;margin:4px 0}
+  .avis-moy .total{color:var(--muted);font-size:.9rem}
+  .avis-bars{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px}
+  .avis-bar-row{display:flex;align-items:center;gap:10px;font-size:.9rem}
+  .avis-bar-lbl{width:38px;font-weight:600;color:var(--text)}
+  .avis-bar-lbl span{color:#f1c40f}
+  .avis-bar-track{flex:1;height:10px;background:#f0eeff;border-radius:999px;overflow:hidden}
+  .avis-bar-fill{height:100%;background:#f1c40f;border-radius:999px}
+  .avis-bar-nb{width:32px;text-align:right;color:var(--muted);font-size:.85rem}
+  
+  /* Filtre cliquable sur les barres d'avis */
+  .avis-bar-row{cursor:pointer;padding:4px 8px;border-radius:8px;transition:.15s}
+  .avis-bar-row:hover{background:#f8f7ff}
+  .avis-bar-row.actif{background:#ebe7ff;outline:2px solid var(--primary)}
+  .avis-filtre-info{text-align:center;margin-bottom:20px;font-size:.95rem;color:var(--muted)}
+  
+  /* Fiches pédagogiques */
+  .fiches-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px}
+  .fiche-card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.05);display:flex;flex-direction:column;justify-content:space-between;border-top:4px solid var(--primary)}
+  .fiche-tag{display:inline-block;background:#f3f1ff;color:var(--primary);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+  .fiche-card h4{font-size:1.15rem;margin-bottom:8px}
+  .fiche-card p{color:var(--muted);font-size:.93rem;margin-bottom:18px}
+  .fiche-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  
+  /* Encadré d'aide */
+  .aide-box{display:none;background:#fffdf2;border:2px solid #ffeaa7;border-radius:var(--radius);padding:20px 24px;margin-bottom:22px;font-size:.93rem}
+  .aide-box.show{display:block}
+  .aide-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .aide-box-head h4{color:#a17700;font-size:1.1rem;margin:0}
+  .aide-box ul{margin:8px 0 0 20px}
+  .aide-box li{margin-bottom:8px;color:var(--text)}
+  
+  </style>
+
+</head>
+<body>
+
+<div id="print-simu"></div>
+
+<!-- Bouton retour à l'accueil -->
+<button class="retour-haut" id="retour-haut" onclick="window.scrollTo({top:0})" title="Haut de page">↑</button>
+
+<!-- Sélecteur de vue (pour la créatrice) -->
+<div class="mode-switch">
+  <span>👁️ Vue :</span>
+  <button id="btnGratuit" onclick="setMode('gratuit')">Gratuite</button>
+  <button id="btnAbonnee" onclick="setMode('abonnee')">Abonnée</button>
+</div>
+
+<!-- ========== EN-TÊTE ========== -->
+<header>
+  <div class="container">
+    <nav>
+      <a href="#accueil" class="logo"><span>AssMat'Up & Clair</span></a>
+      <ul>
+        <li><a href="#accueil">Accueil</a></li>
+        <li><a href="#simulateurs">Simulateurs</a></li>
+        <li><a href="#contrats">Mes contrats</a></li>
+		<li><a href="#fiches">Fiches</a></li>
+        <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+        <li><a href="#tarifs">Tarifs</a></li>
+        <li><a href="#biographie">Biographie</a></li>
+        <li><a href="#avis">Avis</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a href="#tarifs" class="btn">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="accueil" data-page="accueil">
+  <div class="container">
+    <h1>Vos calculs d'assistante maternelle,<br><em>enfin simples et justes</em></h1>
+    <p>Mensualisation, congés payés, régularisation, absences, heures complémentaires… Des simulateurs clairs, conformes à la convention collective, pour les débutantes comme pour les expérimentées.</p>
+    <div class="cta">
+      <a href="#simulateurs" class="btn">Essayer gratuitement</a>
+      <a href="#tarifs" class="btn btn-outline">Voir les offres</a>
+    </div>
+    <div class="badges">
+      <span>✔️ Basé sur la CCN IDCC 3239</span>
+      <span>✔️ Explications pas à pas</span>
+      <span>✔️ Sans engagement</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ACCUEIL : PRÉSENTATION ========== -->
+<section id="accueil-presentation" data-page="accueil">
+  <div class="container">
+    <h2>Comment ça marche ?</h2>
+    <p class="subtitle">Un outil pensé pour vous simplifier la gestion au quotidien, en 3 étapes</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Créez la fiche de l'enfant</h4>
+        <p>Renseignez les horaires, le nombre de semaines et votre taux horaire net une seule fois dans l'espace <strong>Mes contrats</strong>.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Simulez en un clic</h4>
+        <p>Pré-remplissez vos calculs (mensualisation, absences, heures complémentaires, congés payés) avec les résultats en <strong>Net et Brut</strong>.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Imprimez vos documents</h4>
+        <p>Générez votre contrat de travail complet (CCN IDCC 3239) et le relevé mensuel Pajemploi (Annexe 7) prêts à exporter en <strong>PDF A4</strong>.</p>
+      </div>
+    </div>
+
+    <h2>Accès rapide aux outils</h2>
+    <p class="subtitle">Choisissez directement ce dont vous avez besoin</p>
+    <div class="quick-grid">
+      <a href="#simulateurs" class="quick-card">
+        <div class="ico">🧮</div>
+        <h4>5 Simulateurs</h4>
+        <p>Mensualisation, absences, heures compl., CP et régularisation.</p>
+      </a>
+      <a href="#contrats" class="quick-card">
+        <div class="ico">👶</div>
+        <h4>Mes contrats</h4>
+        <p>Gérez une fiche par enfant et retrouvez vos chiffres en un clic.</p>
+      </a>
+      <a href="#contrats" class="quick-card">
+        <div class="ico">📄</div>
+        <h4>Contrat CDI &amp; Annexes</h4>
+        <p>Modèle conforme IDCC 3239 + relevé mensuel Pajemploi (Annexe 7).</p>
+      </a>
+      <a href="#tarifs" class="quick-card">
+        <div class="ico">💎</div>
+        <h4>Voir les offres</h4>
+        <p>Commencez gratuitement ou débloquez tous les outils.</p>
+      </a>
+    </div>
+
+    <h2>À qui s'adresse AssMat'Up &amp; Clair ?</h2>
+    <p class="subtitle">Pour une relation sereine et transparente dès le premier jour</p>
+    <div class="duo-grid">
+      <div class="duo-card">
+        <h3>👩‍👧‍👦 Pour les assistantes maternelles</h3>
+        <ul>
+          <li>Gagner du temps sur les calculs de fin de mois et de fin de contrat.</li>
+          <li>Éviter les erreurs grâce aux formules de la convention collective IDCC 3239.</li>
+          <li>Présenter des fiches PDF claires et détaillées aux parents employeurs.</li>
+        </ul>
+      </div>
+      <div class="duo-card accent">
+        <h3>👨‍👩‍👧 Pour les parents employeurs</h3>
+        <ul>
+          <li>Comprendre facilement la mensualisation, les absences et les congés payés.</li>
+          <li>Préparer la déclaration Pajemploi chaque mois grâce au relevé Annexe 7.</li>
+          <li>Démarrer l'accueil sur des bases claires avec un contrat complet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SIMULATEURS ========== -->
+<section id="simulateurs" data-page="simulateurs">
+  <div class="container">
+    <h2>Les simulateurs</h2>
+    <p class="subtitle">Choisissez un calcul. Les simulateurs 🔒 sont réservés aux abonnées.</p>
+	<div class="bandeau-actif" id="bandeau-actif"></div>
+
+    <div class="unite-switch">
+      <span>Saisie et résultats en :</span>
+      <button type="button" class="unite-btn on" id="btnBrut" onclick="setUnite('brut')">Brut</button>
+      <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net (estimé)</button>
+    </div>
+	
+	<div class="tabs">
+      <button class="tab active" data-tab="mensu">Mensualisation</button>
+      <button class="tab" data-tab="absence">Absence à déduire</button>
+      <button class="tab" data-tab="hc">Heures compl. / majorées <span class="lock">🔒</span></button>
+      <button class="tab" data-tab="cp">Congés payés <span class="lock">🔒</span></button>
+      <button class="tab" data-tab="regul">Régularisation <span class="lock">🔒</span></button>
+    </div>
+
+    <!-- 1. MENSUALISATION -->
+    <div class="panel active" id="mensu">
+      <h3>📅 Mensualisation du salaire</h3>
+      <p class="desc">Calcule le salaire de base mensuel, identique chaque mois, à partir de l'accueil prévu au contrat.</p>
+      <div class="grid">
+        <div>
+          <label>Type d'année</label>
+          <select id="m-type">
+            <option value="complete">Année complète (47 semaines d'accueil + 5 de CP)</option>
+            <option value="incomplete">Année incomplète (46 semaines ou moins)</option>
+          </select>
+        </div>
+        <div>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
+          <input type="number" id="m-taux" step="0.01" placeholder="ex : 4.50">
+        </div>
+        <div>
+          <label>Heures d'accueil par semaine</label>
+          <input type="number" id="m-heures" step="0.25" placeholder="ex : 40">
+        </div>
+        <div id="m-semaines-box" style="display:none">
+          <label>Semaines d'accueil programmées / an</label>
+          <input type="number" id="m-semaines" max="46" placeholder="ex : 42">
+          <div class="hint">Hors semaines de congés de l'assistante maternelle</div>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:22px" onclick="calcMensu()">Calculer</button>
+      <div class="result" id="r-mensu"></div>
+    </div>
+
+        <!-- 2. ABSENCE -->
+    <div class="panel" id="absence">
+      <h3>🤒 Absence à déduire</h3>
+      <p class="desc">Calcule la retenue sur salaire pour une absence non rémunérée (ex : maladie de l'enfant justifiée par certificat médical, absence de l'assistante maternelle…). Méthode de la convention collective : salaire mensualisé × heures d'absence ÷ heures qui auraient dû être réellement travaillées dans le mois.</p>
+      <div class="grid">
+        <div>
+          <label>Salaire mensualisé <span class="lbl-unite">brut</span> (€)</label>
+          <input type="number" id="a-salaire" step="0.01" placeholder="ex : 780">
+        </div>
+        <div>
+          <label>Heures d'absence à déduire</label>
+          <input type="number" id="a-absence" step="0.25" placeholder="ex : 18">
+          <div class="hint">Heures prévues au planning et non effectuées</div>
+        </div>
+        <div>
+          <label>Heures prévues dans le mois</label>
+          <input type="number" id="a-prevues" step="0.25" placeholder="ex : 189">
+          <div class="hint">Heures qui auraient dû être faites ce mois-ci selon le planning (et non les heures mensualisées)</div>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:22px" onclick="calcAbsence()">Calculer</button>
+      <div class="result" id="r-absence"></div>
+    </div>
+
+    <!-- 3. HEURES COMPLÉMENTAIRES / MAJORÉES -->
+    <div class="panel" id="hc">
+      <div class="locked-overlay">
+        <div style="font-size:2.5rem">🔒</div>
+        <h4>Simulateur réservé aux abonnées</h4>
+        <p>Calculez les heures complémentaires et majorées, ainsi que l'estimation de l'exonération de cotisations salariales.</p>
+        <a href="#tarifs" class="btn">Débloquer</a>
+      </div>
+      <h3>⏰ Heures complémentaires et majorées</h3>
+      <p class="desc">Les heures au-delà du contrat et jusqu'à 45 h par semaine sont des heures <strong>complémentaires</strong>, payées au taux normal. Au-delà de 45 h, ce sont des heures <strong>majorées</strong>, au taux de majoration prévu au contrat.</p>
+      <div class="grid">
+        <div>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
+          <input type="number" id="h-taux" step="0.01" placeholder="ex : 4.50">
+        </div>
+        <div>
+          <label>Heures prévues au contrat / semaine</label>
+          <input type="number" id="h-contrat" step="0.25" placeholder="ex : 38">
+        </div>
+        <div>
+          <label>Heures réellement effectuées cette semaine</label>
+          <input type="number" id="h-reel" step="0.25" placeholder="ex : 47">
+        </div>
+        <div>
+          <label>Taux de majoration (%)</label>
+          <input type="number" id="h-maj" step="1" value="10">
+          <div class="hint">Taux prévu dans votre contrat</div>
+        </div>
+        <div>
+          <label>Taux de réduction des cotisations salariales (%)</label>
+          <input type="number" id="h-reduc" step="0.01" value="11.31">
+          <div class="hint">Valeur indicative, à vérifier chaque année</div>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:22px" onclick="calcHC()">Calculer</button>
+      <div class="result" id="r-hc"></div>
+    </div>
+
+    <!-- 4. CONGÉS PAYÉS -->
+    <div class="panel" id="cp">
+      <div class="locked-overlay">
+        <div style="font-size:2.5rem">🔒</div>
+        <h4>Simulateur réservé aux abonnées</h4>
+        <p>Comparez automatiquement le maintien de salaire et la règle du 10 %, et retenez la méthode la plus favorable.</p>
+        <a href="#tarifs" class="btn">Débloquer</a>
+      </div>
+      <h3>🏖️ Congés payés</h3>
+      <p class="desc">Période de référence : du 1er juin au 31 mai. On compare la méthode du <strong>maintien de salaire</strong> et celle du <strong>10 %</strong> de la rémunération brute de la période. La plus favorable à la salariée s'applique.</p>
+      <div class="grid">
+        <div>
+          <label>Type d'année</label>
+          <select id="c-type">
+            <option value="incomplete">Année incomplète (CP payés en plus)</option>
+            <option value="complete">Année complète (CP inclus dans la mensualisation)</option>
+          </select>
+        </div>
+        <div>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
+          <input type="number" id="c-taux" step="0.01" placeholder="ex : 4.50">
+        </div>
+        <div>
+          <label>Heures d'accueil par semaine</label>
+          <input type="number" id="c-heures" step="0.25" placeholder="ex : 40">
+        </div>
+        <div>
+          <label>Jours ouvrables acquis</label>
+          <input type="number" id="c-jours" step="0.5" max="30" placeholder="ex : 25">
+          <div class="hint">2,5 jours par mois (ou par période de 4 semaines) d'accueil, 30 jours au maximum, arrondi au jour supérieur</div>
+        </div>
+        <div>
+          <label>Total <span class="lbl-unite">brut</span> versé sur la période de référence (€)</label>
+          <input type="number" id="c-total" step="0.01" placeholder="ex : 8400">
+          <div class="hint">Salaires, heures complémentaires et majorées, régularisations. Hors indemnités d'entretien, de repas et kilométriques</div>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:22px" onclick="calcCP()">Calculer</button>
+      <div class="result" id="r-cp"></div>
+    </div>
+
+    <!-- 5. RÉGULARISATION -->
+    <div class="panel" id="regul">
+      <div class="locked-overlay">
+        <div style="font-size:2.5rem">🔒</div>
+        <h4>Simulateur réservé aux abonnées</h4>
+        <p>Vérifiez si une régularisation est due en fin de contrat en année incomplète.</p>
+        <a href="#tarifs" class="btn">Débloquer</a>
+      </div>
+      <h3>⚖️ Régularisation en année incomplète</h3>
+      <p class="desc">En fin de contrat en année incomplète, on compare les heures <strong>réellement effectuées</strong> aux heures <strong>rémunérées</strong> par la mensualisation. Si la salariée a travaillé plus que ce qui a été payé, la différence lui est due. La régularisation ne se fait jamais en sa défaveur.</p>
+      <div class="grid">
+        <div>
+          <label>Taux horaire <span class="lbl-unite">brut</span> (€)</label>
+          <input type="number" id="g-taux" step="0.01" placeholder="ex : 4.50">
+        </div>
+        <div>
+          <label>Heures d'accueil par semaine (contrat)</label>
+          <input type="number" id="g-heures" step="0.25" placeholder="ex : 40">
+        </div>
+        <div>
+          <label>Semaines programmées / an</label>
+          <input type="number" id="g-semaines" placeholder="ex : 40">
+        </div>
+        <div>
+          <label>Nombre de mois mensualisés payés</label>
+          <input type="number" id="g-mois" step="1" placeholder="ex : 7">
+        </div>
+        <div>
+          <label>Heures réellement effectuées (total)</label>
+          <input type="number" id="g-reelles" step="0.25" placeholder="ex : 1200">
+          <div class="hint">Hors heures complémentaires et majorées déjà payées</div>
+        </div>
+        <div>
+          <label>Heures d'absence déjà déduites (total)</label>
+          <input type="number" id="g-deduites" step="0.25" value="0">
+        </div>
+      </div>
+      <button class="btn" style="margin-top:22px" onclick="calcRegul()">Calculer</button>
+      <div class="result" id="r-regul"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MES CONTRATS ========== -->
+<section id="contrats" data-page="contrats">
+  <div class="container">
+    <h2>Mes contrats</h2>
+    <p class="subtitle">Enregistrez un contrat par enfant et pré-remplissez les simulateurs en un clic.</p>
+    <div class="espace">
+      <div class="locked-overlay">
+        <div style="font-size:2.5rem">🔒</div>
+        <h4>Espace réservé aux abonnées</h4>
+        <p>Enregistrez vos contrats et pré-remplissez automatiquement tous les simulateurs.</p>
+        <a href="#tarifs" class="btn">Débloquer</a>
+      </div>
+
+      <div class="espace-head">
+        <h3>👶 Mes enfants accueillis</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sm btn-outline" onclick="g('aide-contrats').classList.toggle('show')">❓ Aide</button>
+          <button class="btn btn-sm btn-outline" onclick="sauvegarderContrats()" title="Télécharger une copie de vos fiches">💾 Sauvegarder</button>
+          <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
+          <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
+          <button class="btn" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
+        </div>
+      </div>
+
+      <!-- Guide d'aide Mes contrats -->
+      <div class="aide-box no-print" id="aide-contrats">
+        <div class="aide-box-head">
+          <h4>💡 Comment utiliser l'espace « Mes contrats » ?</h4>
+          <button class="btn btn-sm btn-outline" onclick="g('aide-contrats').classList.remove('show')">✖ Fermer</button>
+        </div>
+        <ul>
+          <li><strong>➕ Nouveau contrat / ✏️ Modifier :</strong> renseignez au minimum le prénom de l'enfant, les heures par semaine et votre <strong>taux horaire net</strong> (le brut se calcule tout seul si vous laissez la case vide). Les sections avec une flèche (<em>Employeur 2</em>, <em>Tableau d'adaptation</em>) sont facultatives et s'ouvrent d'un clic.</li>
+          <li><strong>🧮 Utiliser :</strong> envoie automatiquement les chiffres de l'enfant (heures, semaines, taux, mensualisation) dans les 5 simulateurs pour vous éviter de tout retaper.</li>
+          <li><strong>📄 Contrat :</strong> génère le contrat complet (11 articles + 7 annexes sur pages séparées), prêt à imprimer ou enregistrer en PDF A4. <em>Astuce : dans la fenêtre d'impression, décochez « En-têtes et pieds de page » pour ne pas afficher la date et l'adresse web.</em></li>
+          <li><strong>📅 Relevé mensuel :</strong> ouvre le relevé mensuel (Annexe 7 : heures de chaque semaine, absences, heures en plus, indemnités) pour le <strong>remplir directement à l'écran</strong> : les totaux pour la déclaration Pajemploi se calculent automatiquement avant l'impression sur 1 page.</li>
+          <li><strong>🔒 Confidentialité &amp; Sauvegarde (💾 / 📂) :</strong> vos fiches restent enregistrées <strong>uniquement sur votre appareil</strong> (aucune donnée des familles n'est envoyée sur internet). Pensez à cliquer sur <strong>💾 Sauvegarder</strong> de temps en temps, ou avant de changer d'ordinateur/téléphone, puis sur <strong>📂 Restaurer</strong> pour tout recharger.</li>
+        </ul>
+      </div>
+	  
+	  <!-- Formulaire d'ajout / modification -->
+      <div class="form-contrat" id="form-contrat">
+        <h3 id="form-titre" style="margin-bottom:16px">Nouveau contrat</h3>
+        <input type="hidden" id="k-id">
+
+        <h4 style="margin-bottom:12px">Enfant et bases du calcul</h4>
+        <div class="grid">
+          <div><label for="k-prenom">Prénom de l'enfant *</label><input type="text" id="k-prenom" placeholder="ex : Léa"></div>
+          <div><label for="k-nomEnfant">Nom de famille de l'enfant</label><input type="text" id="k-nomEnfant" placeholder="ex : Martin"></div>
+          <div><label for="k-naissanceEnfant">Date de naissance</label><input type="date" id="k-naissanceEnfant"></div>
+          <div><label for="k-famille">Nom du dossier / famille</label><input type="text" id="k-famille" placeholder="ex : Martin"></div>
+          <div><label for="k-debut">Date d'effet du contrat (embauche)</label><input type="date" id="k-debut"></div>
+          <div><label for="k-premierJour">Premier jour d'accueil effectif</label><input type="date" id="k-premierJour"></div>
+          <div>
+            <label for="k-type">Type d'année</label>
+            <select id="k-type" onchange="majSemainesContrat()">
+              <option value="complete">Année complète (52 semaines)</option>
+              <option value="incomplete">Année incomplète (46 semaines ou moins)</option>
+            </select>
+          </div>
+          <div><label for="k-heures">Heures d'accueil / semaine *</label><input type="number" id="k-heures" step="0.25" placeholder="ex : 40"></div>
+          <div><label for="k-joursSemaine">Jours d'accueil / semaine</label><input type="number" id="k-joursSemaine" step="1" max="6" placeholder="ex : 4"></div>
+          <div id="k-semaines-box" style="display:none">
+            <label for="k-semaines">Semaines programmées / an *</label>
+            <input type="number" id="k-semaines" max="46" placeholder="ex : 42">
+          </div>
+          <div>
+            <label for="k-tauxNet">Taux horaire net (€) *</label>
+            <input type="number" id="k-tauxNet" step="0.01" placeholder="ex : 3.52" oninput="majBrutDepuisNet()">
+          </div>
+          <div>
+            <label for="k-taux">Taux horaire brut (€) <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
+            <input type="number" id="k-taux" step="0.01" placeholder="Calculé si vide">
+          </div>
+          <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Particulier employeur 1</h4>
+        <div class="grid">
+          <div><label for="k-employeur">Nom et prénom</label><input type="text" id="k-employeur" placeholder="ex : Camille Martin"></div>
+          <div><label for="k-numPajemploi">N° Pajemploi</label><input type="text" id="k-numPajemploi" placeholder="ex : Y..."></div>
+          <div><label for="k-adresseEmployeur">Adresse</label><input type="text" id="k-adresseEmployeur"></div>
+          <div><label for="k-cpEmployeur">Code postal</label><input type="text" id="k-cpEmployeur"></div>
+          <div><label for="k-villeEmployeur">Ville</label><input type="text" id="k-villeEmployeur"></div>
+          <div><label for="k-telephoneEmployeur">Téléphone</label><input type="tel" id="k-telephoneEmployeur"></div>
+          <div><label for="k-emailEmployeur">E-mail</label><input type="email" id="k-emailEmployeur"></div>
+        </div>
+
+        <details style="margin-top:16px">
+          <summary>➕ Particulier employeur 2 (facultatif)</summary>
+          <div class="grid" style="margin-top:12px">
+            <div><label for="k-employeur2">Nom et prénom</label><input type="text" id="k-employeur2" placeholder="ex : Thomas Martin"></div>
+            <div><label for="k-adresseEmployeur2">Adresse complète</label><input type="text" id="k-adresseEmployeur2" placeholder="Laisser vide si identique"></div>
+            <div><label for="k-telephoneEmployeur2">Téléphone</label><input type="tel" id="k-telephoneEmployeur2"></div>
+            <div><label for="k-emailEmployeur2">E-mail</label><input type="email" id="k-emailEmployeur2"></div>
+          </div>
+        </details>
+
+        <h4 style="margin:24px 0 12px">Assistant(e) maternel(le) agréé(e)</h4>
+        <div class="grid">
+          <div><label for="k-assmat">Nom et prénom</label><input type="text" id="k-assmat"></div>
+          <div><label for="k-agrement">Référence de l'agrément</label><input type="text" id="k-agrement"></div>
+          <div><label for="k-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="k-dateAgrement"></div>
+		  <div><label for="k-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="k-capacite" min="1" max="4" placeholder="ex : 4"></div>
+          <div><label for="k-assuranceRC">Assurance RC Pro (compagnie + n° police)</label><input type="text" id="k-assuranceRC" placeholder="ex : AXA – Police n°..."></div>
+          <div><label for="k-assuranceAuto">Assurance auto (compagnie + n° police)</label><input type="text" id="k-assuranceAuto" placeholder="Si transport de l'enfant"></div>
+          <div><label for="k-adresseAssmat">Adresse</label><input type="text" id="k-adresseAssmat"></div>
+          <div><label for="k-cpAssmat">Code postal</label><input type="text" id="k-cpAssmat"></div>
+          <div><label for="k-villeAssmat">Ville</label><input type="text" id="k-villeAssmat"></div>
+          <div><label for="k-telephoneAssmat">Téléphone</label><input type="tel" id="k-telephoneAssmat"></div>
+          <div><label for="k-emailAssmat">E-mail</label><input type="email" id="k-emailAssmat"></div>
+          <div>
+            <label for="k-typeLieu">Lieu d'accueil</label>
+            <select id="k-typeLieu">
+              <option value="Au domicile du salarié">Au domicile du salarié</option>
+              <option value="Dans une maison d'assistants maternels (MAM)">Dans une maison d'assistants maternels (MAM)</option>
+            </select>
+          </div>
+          <div><label for="k-lieuAccueil">Adresse du lieu d'accueil (si différente)</label><input type="text" id="k-lieuAccueil" placeholder="Laisser vide si identique au domicile"></div>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Essai, adaptation et fournitures</h4>
+        <div class="grid">
+          <div>
+            <label for="k-essaiType">Période d'essai</label>
+            <select id="k-essaiType">
+              <option value="ccn">Selon règles de la CCN</option>
+              <option value="reduite">Période réduite à préciser</option>
+              <option value="aucune">Absence de période d'essai</option>
+            </select>
+          </div>
+          <div><label for="k-essai">Durée de la période d'essai</label><input type="text" id="k-essai" placeholder="ex : 2 mois / 3 semaines"></div>
+          <div>
+            <label for="k-fournituresType">Fournitures et matériel</label>
+            <select id="k-fournituresType">
+              <option value="parents">Couches et produits de change fournis par les parents</option>
+              <option value="autre">Autre accord (préciser à droite)</option>
+            </select>
+          </div>
+          <div><label for="k-fournituresAutre">Précision fournitures (si autre accord)</label><input type="text" id="k-fournituresAutre" placeholder="ex : fournis par l'assmat"></div>
+          <div>
+            <label for="k-entretienAdaptType">Indemnité d'entretien (pendant l'adaptation)</label>
+            <select id="k-entretienAdaptType">
+              <option value="contrat">Selon les conditions du contrat dès le 1er jour</option>
+              <option value="legal">Minimum légal jusqu'à X h/jour, puis contrat</option>
+              <option value="conv">Minimum conventionnel (2,65 € ou barème)</option>
+              <option value="prorata">Au prorata de l'heure</option>
+              <option value="autre">Autre modalité convenue</option>
+            </select>
+          </div>
+          <div><label for="k-entretienAdaptPrecision">Montant / précision entretien adaptation</label><input type="text" id="k-entretienAdaptPrecision" placeholder="ex : 2,65 € jusqu'à 6 h/jour"></div>
+        </div>
+
+        <div style="margin-top:16px">
+          <label for="k-adaptation">Période d'adaptation (phrase récapitulative)</label>
+          <textarea id="k-adaptation" placeholder="ex : 10 jours calendaires, du ... au ..."></textarea>
+        </div>
+        <details style="margin-top:12px">
+          <summary>📅 Tableau détaillé de la période d'adaptation (Jour 1 à Jour 10)</summary>
+          <div style="overflow-x:auto;margin-top:10px">
+            <table class="adapt-form-table" id="k-adapt-table"></table>
+          </div>
+        </details>
+
+        <h4 style="margin:24px 0 12px">Organisation et planning</h4>
+        <div class="grid">
+          <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours (ou 2 mois si variable)"></div>
+          <div>
+            <label for="k-depassementAccord">Accord de principe : dépassements horaires</label>
+            <select id="k-depassementAccord">
+              <option value="Oui">Oui (avec accord préalable au cas par cas)</option>
+              <option value="Non">Non</option>
+            </select>
+          </div>
+          <div>
+            <label for="k-remplacementAccord">Accord de principe : accueils complémentaires</label>
+            <select id="k-remplacementAccord">
+              <option value="Oui">Oui (avec accord préalable au cas par cas)</option>
+              <option value="Non">Non</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <label for="k-planning">Jours et horaires habituels d'accueil</label>
+          <textarea id="k-planning" placeholder="Lundi : 8 h 30 – 17 h 30&#10;Mardi : 8 h 30 – 17 h 30&#10;Jeudi : 8 h 30 – 17 h 30&#10;Vendredi : 8 h 30 – 17 h 30"></textarea>
+        </div>
+        <div style="margin-top:16px">
+          <label for="k-semainesNonAccueil">Semaines sans accueil prévues (année incomplète)</label>
+          <textarea id="k-semainesNonAccueil" placeholder="Distinguer les 5 semaines de congés de l'assmat et les semaines supplémentaires des parents."></textarea>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Indemnités, repas, paiement, jours fériés et congés</h4>
+        <div class="grid">
+          <div><label for="k-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="k-entretien" step="0.01" placeholder="ex : 3.80"></div>
+          <div>
+            <label for="k-repasOption">Option de fourniture des repas</label>
+            <select id="k-repasOption">
+              <option value="1">Option 1 : Fournis par l'assistant(e) maternel(le)</option>
+              <option value="2">Option 2 : Fournis par le(s) particulier(s) employeur(s)</option>
+              <option value="3">Option 3 : Organisation mixte</option>
+            </select>
+          </div>
+          <div><label for="k-repas">Base repas / jour (€)</label><input type="number" id="k-repas" step="0.01" placeholder="ex : 4.00"></div>
+          <div><label for="k-repasPtDej">Option 1 – Petit-déj / Collation (€)</label><input type="number" id="k-repasPtDej" step="0.01" placeholder="ex : 1.00"></div>
+          <div><label for="k-repasDej">Option 1 – Déjeuner (€)</label><input type="number" id="k-repasDej" step="0.01" placeholder="ex : 3.50"></div>
+          <div><label for="k-repasGouter">Option 1 – Goûter (€)</label><input type="number" id="k-repasGouter" step="0.01" placeholder="ex : 1.00"></div>
+          <div><label for="k-repasDiner">Option 1 – Dîner (€)</label><input type="number" id="k-repasDiner" step="0.01" placeholder="ex : 3.50"></div>
+          <div><label for="k-repasValJour">Option 2 – Valeur fiscale évaluée / jour (€)</label><input type="number" id="k-repasValJour" step="0.01" placeholder="ex : 5.45"></div>
+          <div><label for="k-repasMixte">Option 3 – Précision organisation mixte</label><input type="text" id="k-repasMixte" placeholder="ex : goûter par assmat, repas par parents"></div>
+          <div><label for="k-km">Frais de déplacement (€ / km)</label><input type="number" id="k-km" step="0.01" placeholder="ex : 0.60"></div>
+          <div><label for="k-datePaiement">Date de paiement du salaire</label><input type="text" id="k-datePaiement" placeholder="ex : le dernier jour du mois"></div>
+          <div>
+            <label for="k-pajemploiPlus">Recours à Pajemploi+</label>
+            <select id="k-pajemploiPlus">
+              <option value="Oui">Oui (avec accord du salarié)</option>
+              <option value="Non">Non</option>
+            </select>
+          </div>
+          <div>
+            <label for="k-premierMai">1er mai</label>
+            <select id="k-premierMai">
+              <option value="Chômé (inclus dans la mensualisation)">Chômé (inclus dans la mensualisation)</option>
+              <option value="Travaillé (rémunération majorée à hauteur de 100 %)">Travaillé (majoré à 100 %)</option>
+            </select>
+          </div>
+          <div><label for="k-joursFeries">Jours fériés ordinaires travaillés</label><input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours"></div>
+          <div><label for="k-majFeries">Majoration jours fériés travaillés (%)</label><input type="number" id="k-majFeries" step="1" value="10"></div>
+          <div>
+            <label for="k-modaliteCP">Paiement des CP (année incomplète)</label>
+            <select id="k-modaliteCP">
+              <option value="Non applicable (année complète)">Non applicable (année complète)</option>
+              <option value="En une seule fois au mois de juin">En une seule fois au mois de juin</option>
+              <option value="En une seule fois lors de la prise principale des congés payés">Lors de la prise principale des congés</option>
+              <option value="Au fur et à mesure de la prise des congés payés au prorata">Au fur et à mesure de la prise des congés</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <label for="k-notes">Dispositions particulières</label>
+          <textarea id="k-notes" placeholder="Règles particulières convenues entre les parties…"></textarea>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="enregistrerContrat()">💾 Enregistrer</button>
+          <button class="btn btn-outline" onclick="fermerFormContrat()">Annuler</button>
+        </div>
+      </div><!-- fin de form-contrat -->
+
+      <!-- Liste des contrats (en dehors du formulaire !) -->
+      <div class="contrats-liste" id="contrats-liste"></div>
+
+      <!-- Aperçu du contrat prêt à imprimer -->
+      <div class="contrat-apercu" id="apercu-contrat"></div>
+
+    </div><!-- fin de espace -->
+  </div><!-- fin de container -->
+</section>
+
+<!-- ========== FICHES PÉDAGOGIQUES ========== -->
+<section id="fiches" data-page="fiches">
+  <div class="container">
+    <h2>Fiches pédagogiques</h2>
+    <p class="subtitle">Des repères clairs et pratiques sur vos droits, vos calculs et votre métier</p>
+
+    <div class="fiches-grid">
+      <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Année complète · DDETS31</span>
+          <h4>Accueil sur 52 semaines : de l'embauche à la rupture</h4>
+          <p>Cas pratique complet (10 pages) : contrat, mensualisation, absences, heures complémentaires, congés payés (avec enfant à charge) et solde de tout compte.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-52-semaines.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>
+	  
+	  <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Année incomplète · DDETS31</span>
+          <h4>Accueil sur 46 semaines ou moins : de l'embauche à la rupture</h4>
+          <p>Cas pratique complet (12 pages) : contrat sur 36 semaines, déduction d'absences, heures compl./majorées, CP (avec enfants à charge), régularisation annuelle et solde de tout compte.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-46-semaines.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>
+	  
+	  <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Guide CDD · DDETS31</span>
+          <h4>Accueil régulier en remplacement d'un salarié absent</h4>
+          <p>Guide complet (22 pages, nov. 2024) sur le CDD de remplacement (terme précis ou imprécis) et l'accueil occasionnel : obligations, mensualisation, congés, rupture et prime de précarité.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="guide-cdd-remplacement.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir le guide (PDF)</a>
+        </div>
+      </div>
+	  
+	  <div class="fiche-card">
+        <div>
+          <span class="fiche-tag">Sources juridiques · DDETS31</span>
+          <h4>Synthèse des sources juridiques applicables</h4>
+          <p>Tableau récapitulatif complet (11 pages) croisant la CCN IDCC 3239, le CASF et le Code du travail : contrat, essai, rémunération, absences, congés payés et rupture.</p>
+        </div>
+        <div class="fiche-actions">
+          <a href="fiche-sources-juridiques.pdf" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>
+        </div>
+      </div>	  
+    </div>
+  </div>
+</section>
+
+<!-- ========== FONCTIONNALITÉS ========== -->
+<section id="fonctionnalites" style="background:#fff" data-page="fonctionnalites">
+  <div class="container">
+    <h2>Pensé pour les assistantes maternelles</h2>
+    <p class="subtitle">Que vous débutiez ou que vous ayez 20 ans d'expérience</p>
+    <div class="features">
+      <div class="feature"><div class="ico">🧮</div><h4>Calculs fiables</h4><p>Basés sur la convention collective des particuliers employeurs et de l'emploi à domicile (IDCC 3239).</p></div>
+      <div class="feature"><div class="ico">💡</div><h4>Explications claires</h4><p>Chaque résultat est détaillé pas à pas, pour comprendre et pouvoir expliquer le calcul aux parents.</p></div>
+      <div class="feature"><div class="ico">👶</div><h4>Suivi par enfant</h4><p>Enregistrez vos contrats et retrouvez l'historique de vos calculs. <span class="soon">Abonnées</span></p></div>
+      <div class="feature"><div class="ico">📄</div><h4>Export PDF</h4><p>Un récapitulatif propre à transmettre aux parents employeurs. <span class="soon">Bientôt</span></p></div>
+      <div class="feature"><div class="ico">✍️</div><h4>Aide au contrat</h4><p>Un assistant pas à pas pour rédiger le contrat de travail. <span class="soon">Bientôt</span></p></div>
+      <div class="feature"><div class="ico">🔔</div><h4>Rappels</h4><p>Revalorisation du SMIC, échéances de congés payés, fin de période de référence… <span class="soon">Bientôt</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TARIFS ========== -->
+<section id="tarifs" data-page="tarifs">
+  <div class="container">
+    <h2>Des offres simples</h2>
+    <p class="subtitle">Commencez gratuitement, passez à l'abonnement quand vous en avez besoin</p>
+    <div class="pricing">
+      <div class="plan">
+        <h3>Découverte</h3>
+        <div class="price">0 €</div>
+        <ul>
+          <li>✅ Mensualisation</li>
+          <li>✅ Absence à déduire</li>
+          <li class="no">Heures complémentaires</li>
+          <li class="no">Congés payés</li>
+          <li class="no">Régularisation</li>
+          <li class="no">Sauvegarde et historique</li>
+        </ul>
+        <a href="#simulateurs" class="btn btn-outline">Commencer</a>
+      </div>
+      <div class="plan featured">
+        <div class="tag">Le plus choisi</div>
+        <h3>Annuel</h3>
+        <div class="price">39 € <small>/ an</small></div>
+        <p style="color:var(--ok);font-weight:600">Soit 2 mois offerts</p>
+        <ul>
+          <li>✅ Tous les simulateurs</li>
+          <li>✅ Suivi par enfant et par contrat</li>
+          <li>✅ Historique des calculs</li>
+          <li>✅ Export PDF</li>
+          <li>✅ Mises à jour (SMIC, convention)</li>
+        </ul>
+        <button class="btn" onclick="activerDemo()">S'abonner</button>
+      </div>
+      <div class="plan">
+        <h3>Mensuel</h3>
+        <div class="price">3,99 € <small>/ mois</small></div>
+        <ul>
+          <li>✅ Tous les simulateurs</li>
+          <li>✅ Suivi par enfant et par contrat</li>
+          <li>✅ Historique des calculs</li>
+          <li>✅ Export PDF</li>
+          <li>✅ Sans engagement</li>
+        </ul>
+        <button class="btn btn-outline" onclick="activerDemo()">S'abonner</button>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:30px;color:var(--muted);font-size:.9rem">
+      🧪 <em>Version de démonstration : les boutons « S'abonner » débloquent les simulateurs, sans paiement.</em>
+    </p>
+	<p style="text-align:center;margin-top:10px">
+      <button class="btn btn-outline" onclick="reinitialiserDemo()">🔄 Réinitialiser la démo (remettre les verrous)</button>
+    </p>
+  </div>
+</section>
+
+<!-- ========== BIOGRAPHIE ========== -->
+<section id="biographie" style="background:#fff" data-page="biographie">
+  <div class="container" style="max-width:960px">
+    <h2>Présentation professionnelle — Formatrice</h2>
+    <p class="subtitle">Assistante maternelle agréée à domicile &amp; Formatrice auto-entrepreneure depuis 2019</p>
+
+    <!-- Bloc 1 : Présentation générale -->
+    <div class="bio-card">
+      <div class="bio-avatar"><img src="photo1.jpg" alt="Danielle, formatrice et assistante maternelle"></div>
+      <div class="bio-texte">
+        <h3>Danielle — Fondatrice d'AssMat'Up &amp; Clair</h3>
+        <p><strong>Assistante maternelle agréée à domicile (23 ans d'expérience)</strong> et formatrice auto-entrepreneure depuis 2019, j'anime la formation initiale (notamment à l'IRTS de Perpignan sur 9 heures pour les futures assistantes maternelles, à raison de sept sessions par an — janvier, mars, avril, juin, septembre, novembre et décembre) ainsi que la formation continue auprès d'organismes labellisés <strong>IPERIA</strong> : environ trois formations par an en présentiel (IRTS de Perpignan, IRTS de Montpellier, dont une session programmée dans le cadre d'IPERIA entre janvier et avril 2027) et environ quatre formations par an en distanciel pour des organismes basés à Paris (dont Planète Enfance).</p>
+        <p><strong>Interventions en Relais Petite Enfance (RPE) :</strong> j'interviens également à la demande des RPE. Rattachée en tant qu'assistante maternelle au RPE d'Argelès, j'y ai animé une première formation « droits et devoirs » consacrée aux congés payés ; grâce au bouche-à-oreille, plusieurs autres RPE des Pyrénées-Orientales (66) — notamment Saint-Cyprien et Cabestany — ont ensuite fait appel à mes services pour des formations à la carte.</p>
+        <p>Connaissant parfaitement les réalités du terrain et le <strong>cadre juridique applicable</strong> dans le détail, je m'attarde sur ce qui pose le plus de difficultés au quotidien, avec des supports validés par les responsables de formation. Fortes de cette collaboration, ces structures m'ont également fait confiance depuis environ deux ans pour élargir mes domaines d'intervention au module dédié à la <strong>préparation de l'entretien de renouvellement d'agrément</strong> et à la <strong>construction du projet d'accueil</strong>.</p>
+        <p><strong>L'origine de ce site :</strong> ce projet est né directement de la demande des stagiaires et apprenantes, qui avaient besoin d'un repère fiable pour les accompagner au quotidien et qui m'ont encouragée et motivée à le créer.</p>
+        <p style="margin-bottom:0"><strong>Bienveillante, à l'écoute et adaptable</strong> au rythme et aux capacités de chacune, j'apporte des repères fiables et concrets, salués par des retours encourageants.</p>
+      </div>
+    </div>
+	
+	<div class="bio-galerie">
+      <img src="photo2.jpg" alt="Formation et accompagnement">
+      <img src="photo3.jpg" alt="Atelier et accueil">
+    </div>
+
+    <!-- Bloc 2 : Thématiques maîtrisées -->
+    <h3 class="bio-themes-titre">🎓 Thématiques maîtrisées en formation continue</h3>
+    <div class="features">
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">📋</div>
+        <h4>Renouvellement d'agrément et projet d'accueil</h4>
+        <p>Préparation à l'entretien de renouvellement d'agrément et construction du projet d'accueil.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">✍️</div>
+        <h4>Contrat de travail et annexes</h4>
+        <p>Fonctionnement général du contrat, lecture et rédaction par rubriques, clauses particulières envisageables et annexes à joindre au contrat.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">🧮</div>
+        <h4>Rémunération et calculs</h4>
+        <p>Mensualisation, minoration et majoration de salaire.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">🏖️</div>
+        <h4>Congés payés</h4>
+        <p>Acquisition, ouverture des droits, calcul de l'indemnité, fixation et pose des congés, ainsi que les jours ouvrables supplémentaires / jours supplémentaires.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">⚖️</div>
+        <h4>Rupture de contrat et fin de relation</h4>
+        <p>Les quatre modes de rupture du contrat, le calcul des différentes indemnités dues en fin de contrat et les documents obligatoires à remettre.</p>
+      </div>
+      <div class="feature" style="background:var(--bg)">
+        <div class="ico">🛡️</div>
+        <h4>Protection sociale et droits associés</h4>
+        <p>Sécurité sociale, retraite, prévoyance, incapacité/invalidité, droits France Travail, ainsi que des sessions de révision sur les droits et devoirs selon les attentes des participantes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== AVIS ========== -->
+<section id="avis" data-page="avis">
+  <div class="container">
+    <h2>Avis des utilisatrices</h2>
+    <p class="subtitle">Vos retours aident à améliorer l'outil au quotidien</p>
+
+    <div id="avis-resume"></div>
+	<div class="avis-form" style="margin-bottom:36px">
+      <h3 style="margin-bottom:14px">✍️ Laisser un avis</h3>
+      <div class="etoiles-select" id="avis-etoiles" title="Choisir une note">
+        <span class="on" onclick="setNoteAvis(1)">★</span>
+        <span class="on" onclick="setNoteAvis(2)">★</span>
+        <span class="on" onclick="setNoteAvis(3)">★</span>
+        <span class="on" onclick="setNoteAvis(4)">★</span>
+        <span class="on" onclick="setNoteAvis(5)">★</span>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="avis-nom">Votre prénom *</label>
+          <input type="text" id="avis-nom" placeholder="ex : Sophie">
+        </div>
+        <div>
+          <label for="avis-role">Vous êtes</label>
+          <select id="avis-role">
+            <option value="Assistante maternelle">Assistante maternelle</option>
+            <option value="Parent employeur">Parent employeur</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <label for="avis-msg">Votre commentaire *</label>
+        <textarea id="avis-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:85px" placeholder="Ce que vous appréciez ou ce que vous aimeriez voir évoluer…"></textarea>
+      </div>
+      <button type="button" class="btn" style="margin-top:16px" onclick="envoyerAvis()">Publier mon avis</button>
+    </div>
+	
+    <div class="avis-grid" id="avis-liste"></div>
+  </div>
+</section>
+
+<!-- ========== Questions fréquentes ========== -->
+<section id="faq" style="background:#fff" data-page="faq">
+  <div class="container" style="max-width:800px">
+    <h2>Questions fréquentes</h2>
+    <p class="subtitle">&nbsp;</p>
+    <details><summary>Quelle différence entre année complète et année incomplète ?</summary>
+      <p>En année complète, l'enfant est accueilli 47 semaines par an et l'assistante maternelle prend ses 5 semaines de congés payés : le salaire est calculé sur 52 semaines et les congés sont inclus dans la mensualisation. En année incomplète (46 semaines d'accueil ou moins), le salaire est calculé sur les semaines programmées et les congés payés sont versés en plus.</p></details>
+    <details><summary>Les calculs sont-ils conformes à la convention collective ?</summary>
+      <p>Les simulateurs reposent sur la convention collective IDCC 3239, en vigueur depuis le 1er janvier 2022. Les résultats restent des simulations indicatives. En cas de doute ou de litige, rapprochez-vous de votre RPE (Relais Petite Enfance), de la DREETS ou d'un professionnel du droit.</p></details>
+    <details><summary>Qu'est-ce que la mensualisation ?</summary>
+      <p>C'est le lissage du salaire sur 12 mois. Le salaire de base est identique chaque mois, que le mois compte 4 ou 5 semaines, et que l'enfant soit accueilli ou non (hors absences prévues par la convention).</p></details>
+    <details><summary>Comment sont calculés les congés payés ?</summary>
+      <p>On compare deux méthodes : le maintien du salaire pendant les congés, et 10 % de la rémunération brute perçue sur la période de référence (1er juin – 31 mai). La méthode la plus avantageuse pour la salariée s'applique.</p></details>
+    <details><summary>Puis-je résilier mon abonnement à tout moment ?</summary>
+      <p>Oui. L'abonnement mensuel est sans engagement. L'abonnement annuel reste actif jusqu'à la fin de la période payée.</p></details>
+    <details><summary>Mes données sont-elles protégées ?</summary>
+      <p>Oui. Les données sont hébergées en Europe et traitées conformément au RGPD. Elles ne sont jamais revendues.</p></details>
+  </div>
+</section>
+
+<!-- ========== PIED DE PAGE ========== -->
+<footer>
+  <div class="container">
+    <div class="disclaimer">
+      ⚠️ <strong>Avertissement :</strong> les résultats fournis sont des simulations indicatives, établies à partir des informations saisies. Ils ne remplacent pas un conseil juridique personnalisé. Les montants légaux (SMIC, taux de cotisations…) évoluent régulièrement.
+    </div>
+    <p>© 2025 AssMat'Up & Clair – <a href="#" style="color:#a29bfe">Mentions légales</a> · <a href="#" style="color:#a29bfe">CGV</a> · <a href="#" style="color:#a29bfe">Confidentialité</a> · <a href="#" style="color:#a29bfe">Contact</a></p>
+  </div>
+</footer>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+
+/* ========== MES CONTRATS ========== */
+const CLE_CONTRATS = 'mesContrats';
+const CHAMPS = [
+  'prenom', 'nomEnfant', 'naissanceEnfant', 'famille', 'debut', 'premierJour', 'type',
+  'heures', 'joursSemaine', 'semaines', 'tauxNet', 'taux', 'maj',
+  'employeur', 'numPajemploi', 'adresseEmployeur', 'cpEmployeur', 'villeEmployeur', 'telephoneEmployeur', 'emailEmployeur',
+  'employeur2', 'adresseEmployeur2', 'telephoneEmployeur2', 'emailEmployeur2',
+  'assmat', 'agrement', 'dateAgrement', 'capacite' , 'assuranceRC', 'assuranceAuto',
+  'adresseAssmat', 'cpAssmat', 'villeAssmat', 'telephoneAssmat', 'emailAssmat', 'typeLieu', 'lieuAccueil',
+  'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation',
+  'delaiPrevenance', 'depassementAccord', 'remplacementAccord', 'planning', 'semainesNonAccueil',
+  'entretien', 'repasOption', 'repas', 'repasPtDej', 'repasDej', 'repasGouter', 'repasDiner', 'repasValJour', 'repasMixte',
+  'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'notes'
+];
+const g = id => document.getElementById(id);
+let contratActif = null;
+
+function lireContrats(){
+  try { return JSON.parse(localStorage.getItem(CLE_CONTRATS) || '[]'); }
+  catch(e) { return []; }
+}
+function ecrireContrats(liste){ localStorage.setItem(CLE_CONTRATS, JSON.stringify(liste)); }
+function esc(s){ return String(s || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+/* Taux brut / net avec net obligatoire et brut facultatif */
+function tauxBrutContrat(c){
+  if (c.taux) return parseFloat(c.taux);
+  if (c.tauxNet) return parseFloat(c.tauxNet) / COEFF_NET;
+  return 0;
+}
+function tauxNetContrat(c){
+  if (c.tauxNet) return parseFloat(c.tauxNet);
+  if (c.taux) return parseFloat(c.taux) * COEFF_NET;
+  return 0;
+}
+function majBrutDepuisNet(){
+  const net = parseFloat(g('k-tauxNet').value);
+  if (net && !g('k-taux').dataset.manuel) g('k-taux').placeholder = (net / COEFF_NET).toFixed(2) + ' (auto)';
+}
+
+/* Calculs d'un contrat */
+function calculsContrat(c){
+  const sem = c.type === 'complete' ? 52 : parseFloat(c.semaines);
+  const h = parseFloat(c.heures), t = tauxBrutContrat(c), tNet = tauxNetContrat(c);
+  return {
+    semaines: sem,
+    heuresMensu: h * sem / 12,
+    salaire: t * h * sem / 12,
+    salaireNet: tNet * h * sem / 12
+  };
+}
+
+/* Tableau d'adaptation (Jour 1 à 10) */
+function afficherTableAdaptForm(jours = []){
+  let html = '<tr><th>Jour</th><th>Date</th><th>De</th><th>À</th><th>Présence / Modalités</th><th>Rémunération</th></tr>';
+  for (let i = 0; i < 10; i++){
+    const j = jours[i] || {};
+    html += `<tr>
+      <td><strong>J${i + 1}</strong></td>
+      <td><input type="date" data-j="${i}" data-f="date" value="${esc(j.date)}"></td>
+      <td><input type="text" data-j="${i}" data-f="debut" placeholder="9h00" value="${esc(j.debut)}"></td>
+      <td><input type="text" data-j="${i}" data-f="fin" placeholder="11h00" value="${esc(j.fin)}"></td>
+      <td><input type="text" data-j="${i}" data-f="modalite" placeholder="Avec parent / seul(e)" value="${esc(j.modalite)}"></td>
+      <td><input type="text" data-j="${i}" data-f="remu" placeholder="Selon contrat" value="${esc(j.remu)}"></td>
+    </tr>`;
+  }
+  g('k-adapt-table').innerHTML = html;
+}
+function lireTableAdaptForm(){
+  const jours = [];
+  for (let i = 0; i < 10; i++){
+    const q = f => g('k-adapt-table').querySelector(`[data-j="${i}"][data-f="${f}"]`).value.trim();
+    jours.push({ date: q('date'), debut: q('debut'), fin: q('fin'), modalite: q('modalite'), remu: q('remu') });
+  }
+  return jours;
+}
+
+/* Formulaire */
+function majSemainesContrat(){
+  g('k-semaines-box').style.display = g('k-type').value === 'incomplete' ? 'block' : 'none';
+}
+function ouvrirFormContrat(id){
+  const c = id ? lireContrats().find(x => x.id === id) : {};
+  g('k-id').value = c.id || '';
+  CHAMPS.forEach(k => { if (g('k-' + k)) g('k-' + k).value = c[k] || ''; });
+  if (!c.type)               g('k-type').value = 'complete';
+  if (!c.maj)                g('k-maj').value = 10;
+  if (!c.majFeries)          g('k-majFeries').value = 10;
+  if (!c.typeLieu)           g('k-typeLieu').value = 'Au domicile du salarié';
+  if (!c.essaiType)          g('k-essaiType').value = 'ccn';
+  if (!c.fournituresType)    g('k-fournituresType').value = 'parents';
+  if (!c.entretienAdaptType) g('k-entretienAdaptType').value = 'contrat';
+  if (!c.depassementAccord)  g('k-depassementAccord').value = 'Oui';
+  if (!c.remplacementAccord) g('k-remplacementAccord').value = 'Oui';
+  if (!c.repasOption)        g('k-repasOption').value = '1';
+  if (!c.pajemploiPlus)      g('k-pajemploiPlus').value = 'Oui';
+  if (!c.premierMai)         g('k-premierMai').value = 'Chômé (inclus dans la mensualisation)';
+  if (!c.modaliteCP)         g('k-modaliteCP').value = 'Non applicable (année complète)';
+  afficherTableAdaptForm(c.adaptJours || []);
+  majSemainesContrat();
+  majBrutDepuisNet();
+  g('form-titre').textContent = id ? 'Modifier le contrat' : 'Nouveau contrat';
+  g('form-contrat').classList.add('show');
+  g('form-contrat').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function fermerFormContrat(){ g('form-contrat').classList.remove('show'); }
+
+function enregistrerContrat(){
+  const c = {};
+  CHAMPS.forEach(k => { if (g('k-' + k)) c[k] = g('k-' + k).value.trim(); });
+  c.adaptJours = lireTableAdaptForm();
+
+  if (!c.prenom || !c.heures || !c.tauxNet)
+    return alert("Merci d'indiquer au minimum le prénom, les heures par semaine et le taux horaire net.");
+  if (c.type === 'incomplete' && (!c.semaines || c.semaines > 46))
+    return alert('En année incomplète, indiquez un nombre de semaines entre 1 et 46.');
+
+  const liste = lireContrats();
+  const id = g('k-id').value;
+  if (id){ c.id = id; liste[liste.findIndex(x => x.id === id)] = c; }
+  else   { c.id = Date.now().toString(); liste.push(c); }
+  ecrireContrats(liste);
+  fermerFormContrat();
+  if (contratActif === c.id) utiliserContrat(c.id, false);
+  afficherContrats();
+}
+
+function supprimerContrat(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!confirm(`Supprimer le contrat de ${c.prenom} ? Cette action est définitive.`)) return;
+  ecrireContrats(lireContrats().filter(x => x.id !== id));
+  if (contratActif === id) retirerContratActif();
+  afficherContrats();
+}
+
+/* Sauvegarde et restauration des contrats (fichier .json) */
+function sauvegarderContrats(){
+  const liste = lireContrats();
+  if (!liste.length) return alert('Aucun contrat à sauvegarder pour le moment.');
+  const blob = new Blob([JSON.stringify(liste, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href = URL.createObjectURL(blob);
+  a.download = `assmatup-contrats-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function restaurerContrats(input){
+  const fichier = input.files[0];
+  if (!fichier) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const importes = JSON.parse(e.target.result);
+      if (!Array.isArray(importes)) throw new Error();
+      const actuels = lireContrats();
+      let ajoutes = 0, maj = 0;
+
+      importes.forEach(c => {
+        if (!c || !c.prenom) return;
+        const id = c.id || (Date.now().toString() + Math.random().toString(36).slice(2, 6));
+        c.id = id;
+        const idx = actuels.findIndex(x => x.id === id);
+        if (idx >= 0) { actuels[idx] = c; maj++; }
+        else { actuels.push(c); ajoutes++; }
+      });
+
+      ecrireContrats(actuels);
+      afficherContrats();
+      alert(`Restauration terminée : ${ajoutes} contrat(s) ajouté(s), ${maj} mis à jour.`);
+    } catch(err) {
+      alert('Fichier invalide. Merci de sélectionner un fichier de sauvegarde .json créé depuis ce site.');
+    }
+    input.value = '';
+  };
+  reader.readAsText(fichier);
+}
+
+/* Affichage des fiches */
+function afficherContrats(){
+  const liste = lireContrats();
+  const zone = g('contrats-liste');
+  if (!liste.length){
+    zone.innerHTML = `<div class="vide">Aucun contrat pour l'instant.<br>Cliquez sur « ➕ Nouveau contrat » pour commencer.</div>`;
+    return;
+  }
+  zone.innerHTML = liste.map(c => {
+    const r = calculsContrat(c);
+    const debut = c.debut ? 'Depuis le ' + new Date(c.debut).toLocaleDateString('fr-FR') : '';
+    return `
+    <div class="contrat-card ${contratActif === c.id ? 'actif' : ''}">
+      <h4>👶 ${esc(c.prenom)}</h4>
+      <div class="meta">${c.famille ? 'Famille ' + esc(c.famille) + ' · ' : ''}${debut}</div>
+      <div class="meta">${c.type === 'complete' ? 'Année complète' : 'Année incomplète (' + esc(c.semaines) + ' sem.)'} · ${num(+c.heures)} h/sem · ${num(tauxNetContrat(c))} € net/h</div>
+      <div class="chiffres">
+        <div>Mensualisation net<strong>${euro(r.salaireNet)}</strong></div>
+        <div>Heures / mois<strong>${num(r.heuresMensu)} h</strong></div>
+      </div>
+      ${c.notes ? `<p class="meta">📝 ${esc(c.notes)}</p>` : ''}
+      <div class="actions">
+        <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
+        <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
+		<button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
+        <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
+        <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* Pré-remplir les simulateurs */
+function utiliserContrat(id, defiler = true){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const r = calculsContrat(c);
+
+  const tauxUtil = modeUnite === 'net' ? tauxNetContrat(c).toFixed(2) : tauxBrutContrat(c).toFixed(2);
+  const salaireUtil = modeUnite === 'net' ? r.salaireNet : r.salaire;
+
+  g('m-type').value = c.type;
+  g('m-type').dispatchEvent(new Event('change'));
+  g('m-taux').value = tauxUtil; g('m-heures').value = c.heures; g('m-semaines').value = c.semaines || '';
+  g('a-salaire').value = salaireUtil.toFixed(2);
+  g('h-taux').value = tauxUtil; g('h-contrat').value = c.heures; g('h-maj').value = c.maj || 10;
+  g('c-type').value = c.type; g('c-taux').value = tauxUtil; g('c-heures').value = c.heures;
+  g('g-taux').value = tauxUtil; g('g-heures').value = c.heures; g('g-semaines').value = c.semaines || '';
+
+  contratActif = id;
+  localStorage.setItem('contratActif', id);
+  g('bandeau-actif').innerHTML = `
+    <span>📋 Contrat utilisé : <strong>${esc(c.prenom)}</strong>${c.famille ? ' (famille ' + esc(c.famille) + ')' : ''}. Les simulateurs sont pré-remplis.</span>
+    <button class="btn btn-sm btn-outline" onclick="retirerContratActif()">✖ Retirer</button>`;
+  g('bandeau-actif').classList.add('show');
+  afficherContrats();
+  if (defiler) allerA('simulateurs');
+}
+
+function retirerContratActif(){
+  contratActif = null;
+  localStorage.removeItem('contratActif');
+  g('bandeau-actif').classList.remove('show');
+  afficherContrats();
+}
+
+/* ---------- Aperçu et impression du contrat ---------- */
+function fmtDate(d){ return d ? new Date(d).toLocaleDateString('fr-FR') : '____ / ____ / ________'; }
+function champ(v){ return v ? esc(v) : '________________________'; }
+
+async function genererHtmlContrat(c){
+  const rep = await fetch('modele-contrat.html?v=' + Date.now(), { cache: 'no-store' });
+  if (!rep.ok) throw new Error();
+  const modele = await rep.text();
+
+  const r = calculsContrat(c);
+  const tBrut = tauxBrutContrat(c);
+  const tNet = tauxNetContrat(c);
+  const tauxMajBrut = tBrut * (1 + parseFloat(c.maj || 10) / 100);
+  const adresseEmp = [c.adresseEmployeur, c.cpEmployeur, c.villeEmployeur].filter(Boolean).join(' ');
+  const adresseAss = [c.adresseAssmat, c.cpAssmat, c.villeAssmat].filter(Boolean).join(' ');
+
+  const joursAdapt = c.adaptJours || [];
+  let lignesAdapt = '';
+  for (let i = 0; i < 10; i++){
+    const j = joursAdapt[i] || {};
+    const horaire = (j.debut || j.fin) ? `De ${esc(j.debut || '___')} à ${esc(j.fin || '___')}` : 'De ___h___ à ___h___';
+    lignesAdapt += `<tr>
+      <td>Jour ${i + 1}</td>
+      <td>${j.date ? fmtDate(j.date) : '___/___/___'}</td>
+      <td>${horaire}</td>
+      <td>${esc(j.modalite || (i === 0 ? 'Avec parent / seul(e)' : '________________'))}</td>
+      <td>${esc(j.remu || 'Selon contrat / heures effectuées')}</td>
+    </tr>`;
+  }
+
+  const repasOpt = c.repasOption || '1';
+  const repasParLabel = repasOpt === '1' ? "L'assistant(e) maternel(le)" : (repasOpt === '2' ? 'Le(s) particulier(s) employeur(s)' : 'Organisation mixte');
+  const fmtEur = v => v ? euro(+v) : '____ €';
+
+  const vars = {
+    employeur: champ(c.employeur),
+    adresse_employeur: champ(adresseEmp),
+    tel_employeur: champ(c.telephoneEmployeur),
+    email_employeur: champ(c.emailEmployeur),
+    num_pajemploi: champ(c.numPajemploi),
+    employeur2: champ(c.employeur2),
+    employeur2_sig: c.employeur2 ? ' / ' + esc(c.employeur2) : '',
+    adresse_employeur2: champ(c.adresseEmployeur2),
+    tel_employeur2: champ(c.telephoneEmployeur2),
+    email_employeur2: champ(c.emailEmployeur2),
+    assmat: champ(c.assmat),
+    lieu_accueil: champ(c.lieuAccueil || adresseAss),
+    agrement: champ(c.agrement),
+    date_agrement: fmtDate(c.dateAgrement),
+    capacite: c.capacite ? esc(c.capacite) : '____',
+    tel_assmat: champ(c.telephoneAssmat),
+    email_assmat: champ(c.emailAssmat),
+    assurance_rc: champ(c.assuranceRC),
+    assurance_auto: champ(c.assuranceAuto),
+    enfant_complet: esc(c.prenom + ' ' + (c.nomEnfant || c.famille || '')).trim(),
+    naissance_enfant: fmtDate(c.naissanceEnfant),
+    debut: fmtDate(c.debut),
+    premier_jour: fmtDate(c.premierJour),
+    essai: champ(c.essai || 'À définir selon CCN'),
+    coche_essai_reduite: c.essaiType === 'reduite' ? '☑' : '☐',
+    coche_essai_aucune: c.essaiType === 'aucune' ? '☑' : '☐',
+    coche_essai_ccn: (!c.essaiType || c.essaiType === 'ccn') ? '☑' : '☐',
+    essai_duree_reduite: c.essaiType === 'reduite' && c.essai ? esc(c.essai) : '______',
+    adaptation: c.adaptation ? esc(c.adaptation).replace(/\n/g, '<br>') : 'Selon tableau ci-dessous.',
+    lignes_adaptation: lignesAdapt,
+    coche_adapt_legal: c.entretienAdaptType === 'legal' ? '☑' : '☐',
+    coche_adapt_conv: c.entretienAdaptType === 'conv' ? '☑' : '☐',
+    coche_adapt_prorata: c.entretienAdaptType === 'prorata' ? '☑' : '☐',
+    coche_adapt_contrat: (!c.entretienAdaptType || c.entretienAdaptType === 'contrat') ? '☑' : '☐',
+    coche_adapt_autre: c.entretienAdaptType === 'autre' ? '☑' : '☐',
+    adapt_precision: c.entretienAdaptPrecision ? esc(c.entretienAdaptPrecision) : '________',
+    type_lieu: champ(c.typeLieu),
+    coche_fournitures_parents: (!c.fournituresType || c.fournituresType === 'parents') ? '☑' : '☐',
+    coche_fournitures_autre: c.fournituresType === 'autre' ? '☑' : '☐',
+    fournitures_autre: champ(c.fournituresAutre),
+    coche_complete: c.type === 'complete' ? '☑' : '☐',
+    coche_incomplete: c.type === 'incomplete' ? '☑' : '☐',
+    semaines_prog: c.type === 'incomplete' ? esc(c.semaines) : '____',
+    heures_sem: num(+c.heures),
+    jours_sem: c.joursSemaine ? esc(c.joursSemaine) : '____',
+    planning: c.planning ? esc(c.planning).replace(/\n/g, '<br>') : '________________________',
+    semaines_non_accueil: c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : '________________________',
+    delai_prevenance: champ(c.delaiPrevenance),
+    coche_depassement_oui: (!c.depassementAccord || c.depassementAccord === 'Oui') ? '☑' : '☐',
+    coche_depassement_non: c.depassementAccord === 'Non' ? '☑' : '☐',
+    coche_remplacement_oui: (!c.remplacementAccord || c.remplacementAccord === 'Oui') ? '☑' : '☐',
+    coche_remplacement_non: c.remplacementAccord === 'Non' ? '☑' : '☐',
+    taux_brut: euro(tBrut),
+    taux_net: euro(tNet),
+    maj_pct: num(+(c.maj || 10)),
+    taux_maj_brut: euro(tauxMajBrut),
+    calcul_option_a: c.type === 'complete'
+      ? `${euro(tBrut)} × ${num(+c.heures)} h × 52 ÷ 12 = <strong>${euro(r.salaire)} brut/mois</strong><br>(soit <strong>${euro(r.salaireNet)} net/mois</strong>)`
+      : '____ € × ____ h × 52 ÷ 12 = ____ € brut/mois',
+    calcul_option_b: c.type === 'incomplete'
+      ? `${euro(tBrut)} × ${num(+c.heures)} h × ${esc(c.semaines)} sem. ÷ 12 = <strong>${euro(r.salaire)} brut/mois</strong><br>(soit <strong>${euro(r.salaireNet)} net/mois</strong>)`
+      : '____ € × ____ h × ____ sem. ÷ 12 = ____ € brut/mois',
+    modalite_cp: esc(c.modaliteCP || 'À préciser'),
+    salaire_mensu_brut: euro(r.salaire),
+    salaire_mensu_net: euro(r.salaireNet),
+    entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
+    repas_par: repasParLabel,
+    repas: c.repas ? euro(+c.repas) + ' / repas' : '____ € / repas',
+    coche_repas_1: repasOpt === '1' ? '☑' : '☐',
+    coche_repas_2: repasOpt === '2' ? '☑' : '☐',
+    coche_repas_3: repasOpt === '3' ? '☑' : '☐',
+    repas_pt_dej: fmtEur(c.repasPtDej),
+    repas_dej: fmtEur(c.repasDej),
+    repas_gouter: fmtEur(c.repasGouter),
+    repas_diner: fmtEur(c.repasDiner),
+    repas_val_jour: fmtEur(c.repasValJour) + '/jour',
+    repas_mixte: champ(c.repasMixte),
+    km: c.km ? euro(+c.km) + ' / km' : 'Non applicable',
+    date_paiement: champ(c.datePaiement || 'dernier jour du mois'),
+    pajemploi_plus: esc(c.pajemploiPlus || 'Oui'),
+    premier_mai: esc(c.premierMai || 'Chômé (inclus)'),
+    jours_feries: champ(c.joursFeries || 'Aucun'),
+    maj_feries: num(+(c.majFeries || 10)),
+    notes: c.notes ? esc(c.notes).replace(/\n/g, '<br>') : 'Aucune disposition particulière.'
+  };
+
+  return modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
+}
+
+async function voirContrat(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  let docHtml;
+  try { docHtml = await genererHtmlContrat(c); }
+  catch (e) { return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub)."); }
+
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <strong>📄 Aperçu du contrat de travail</strong>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer tout le contrat</button>
+        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
+        <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+      </div>
+    </div>
+    <div class="contrat-doc">${docHtml}</div>
+  `;
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function imprimerAnnexe7(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const r = calculsContrat(c);
+  const moisCourant = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const moisTitre = moisCourant.charAt(0).toUpperCase() + moisCourant.slice(1);
+  const joursSem = c.joursSemaine ? parseFloat(c.joursSemaine) : 4;
+  const heuresSem = c.heures ? parseFloat(c.heures) : 0;
+  const joursMoy = Math.round(joursSem * 52 / 12);
+  const repasParAssmat = (c.repasOption || '1') !== '2';
+
+  const lignesSaisieSem = [1, 2, 3, '4 / 5'].map((s, idx) => `
+    <tr>
+      <td><strong>Semaine ${s}</strong></td>
+      <td><input type="number" id="a7-sj-${idx}" step="0.5" value="${joursSem}" oninput="majAnnexe7()"></td>
+      <td><input type="number" id="a7-shp-${idx}" step="0.25" value="${heuresSem}" oninput="majAnnexe7()"></td>
+      <td><input type="text" id="a7-shr-${idx}" placeholder="ex : ${heuresSem} h (ou +2 h le mardi)" oninput="majAnnexe7()"></td>
+    </tr>`).join('');
+
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <strong>📅 Préparer le relevé mensuel (Annexe 7)</strong>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
+        <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+      </div>
+    </div>
+
+    <div class="form-contrat show no-print" id="form-a7" data-id="${c.id}">
+      <h4 style="margin-bottom:12px">1. Relevé des semaines du mois pour ${esc(c.prenom)}</h4>
+      <div style="max-width:280px;margin-bottom:12px">
+        <label for="a7-mois">Mois / Année</label>
+        <input type="text" id="a7-mois" value="${esc(moisTitre)}" oninput="majAnnexe7()">
+      </div>
+      <div style="overflow-x:auto;margin-bottom:20px">
+        <table class="adapt-form-table">
+          <tr>
+            <th>Semaine</th>
+            <th>Jours d'accueil</th>
+            <th>Heures prévues</th>
+            <th>Heures réelles / Déplacements / Ajustements</th>
+          </tr>
+          ${lignesSaisieSem}
+        </table>
+      </div>
+
+      <h4 style="margin-bottom:12px">2. Éléments de paie et déclaration Pajemploi</h4>
+      <div class="grid">
+        <div><label for="a7-base">Salaire mensuel net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-deduc">Déductions absences (€ net)</label><input type="number" id="a7-deduc" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-ajout">Ajouts heures compl. / maj. (€ net)</label><input type="number" id="a7-ajout" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hnorm">Heures normales Pajemploi</label><input type="number" id="a7-hnorm" step="0.25" value="${Math.round(r.heuresMensu)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hmaj">Heures compl. / majorées Pajemploi</label><input type="number" id="a7-hmaj" step="0.25" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jact">Jours d'activité Pajemploi</label><input type="number" id="a7-jact" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jcp">Jours de congés payés Pajemploi</label><input type="number" id="a7-jcp" step="1" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jent">Nb de jours d'entretien</label><input type="number" id="a7-jent" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-tent">Indemnité entretien / jour (€)</label><input type="number" id="a7-tent" step="0.01" value="${c.entretien ? parseFloat(c.entretien).toFixed(2) : '0.00'}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-nrepas">Nb de repas fournis</label><input type="number" id="a7-nrepas" step="1" value="${repasParAssmat ? joursMoy : 0}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-trepas">Prix / repas (€)</label><input type="number" id="a7-trepas" step="0.01" value="${c.repas ? parseFloat(c.repas).toFixed(2) : '0.00'}" oninput="majAnnexe7()"></div>
+      </div>
+    </div>
+
+    <div class="contrat-doc" id="a7-apercu-doc"></div>
+  `;
+
+  majAnnexe7();
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function majAnnexe7(){
+  const id = g('form-a7').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const r = calculsContrat(c);
+  const v = k => parseFloat(g(k).value) || 0;
+
+  const mois = esc(g('a7-mois').value || '____________');
+  const lignesSemHtml = [1, 2, 3, '4 / 5'].map((s, idx) => {
+    const j = g(`a7-sj-${idx}`).value.trim();
+    const hp = g(`a7-shp-${idx}`).value.trim();
+    const hr = g(`a7-shr-${idx}`).value.trim();
+    return `<tr>
+      <td>Semaine ${s}</td>
+      <td>${j ? esc(j) + ' j' : '____ j'}</td>
+      <td>${hp ? esc(hp) + ' h' : '____ h'}</td>
+      <td>${hr ? esc(hr) : '____________________________________'}</td>
+    </tr>`;
+  }).join('');
+
+  const base = v('a7-base');
+  const deduc = v('a7-deduc');
+  const ajout = v('a7-ajout');
+  const netPajemploi = Math.max(0, base - deduc + ajout);
+
+  const hNorm = v('a7-hnorm');
+  const hMaj = v('a7-hmaj');
+  const jAct = v('a7-jact');
+  const jCP = v('a7-jcp');
+
+  const jEnt = v('a7-jent'), tEnt = v('a7-tent'), totEnt = jEnt * tEnt;
+  const nRep = v('a7-nrepas'), tRep = v('a7-trepas'), totRep = nRep * tRep;
+  const totalVerse = netPajemploi + totEnt + totRep;
+
+  const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+  const aujourdhui = new Date().toLocaleDateString('fr-FR');
+
+  g('a7-apercu-doc').innerHTML = `
+    <h3>Annexe 7 — Relevé mensuel récapitulatif et aide à la déclaration Pajemploi</h3>
+    <p style="margin-bottom:12px">
+      À remettre par l'assistant(e) maternel(le) aux parents employeurs à la fin de chaque mois AVANT la déclaration Pajemploi, puis à retourner signé.<br>
+      <strong>Enfant :</strong> ${enfant} · <strong>Employeur :</strong> ${champ(c.employeur)}
+    </p>
+
+    <table>
+      <tr>
+        <th style="width:24%">Mois / Année : ${mois}</th>
+        <th style="width:15%">Jours accueil</th>
+        <th style="width:15%">Heures prévues</th>
+        <th>Heures réelles / Déplacements / Ajustements</th>
+      </tr>
+      ${lignesSemHtml}
+    </table>
+
+    <table>
+      <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th style="width:20%">Montant (€)</th></tr>
+      <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat (${euro(r.salaire)} brut / ${euro(r.salaireNet)} net)</td><td>${euro(base)}</td></tr>
+      <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées enfant / abs. salarié</td><td>${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
+      <tr><td>Ajouts (heures complémentaires / majorées / extra)</td><td>Selon heures effectuées et majorations</td><td>${ajout ? '+ ' + euro(ajout) : '0,00 €'}</td></tr>
+      <tr><td><strong>Salaire net à déclarer sur Pajemploi</strong></td><td>Total salaire net versé du mois</td><td><strong>${euro(netPajemploi)}</strong></td></tr>
+      <tr><td>Nombre d'heures normales / majorées Pajemploi</td><td>À reporter sur la déclaration Pajemploi</td><td>${num(hNorm)} h norm. / ${num(hMaj)} h maj.</td></tr>
+      <tr><td>Nombre de jours d'activité / congés payés</td><td>À reporter sur la déclaration Pajemploi</td><td>${num(jAct, 0)} j act. / ${num(jCP, 0)} j CP</td></tr>
+      <tr><td>Indemnités d'entretien</td><td>${num(jEnt, 0)} jours × ${euro(tEnt)}</td><td>${euro(totEnt)}</td></tr>
+      <tr><td>Indemnités de repas</td><td>${num(nRep, 0)} repas × ${euro(tRep)}</td><td>${euro(totRep)}</td></tr>
+      <tr><td><strong>TOTAL VERSÉ À L'ASSISTANT(E) MATERNEL(LE)</strong></td><td>Salaire + indemnités d'entretien et de repas</td><td><strong>${euro(totalVerse)}</strong></td></tr>
+    </table>
+
+    <p style="margin-top:14px">Relevé remis le : ${aujourdhui} — Retourné signé le : ___/___/___</p>
+    <div class="signatures">
+      <div><strong>Signature du / des Particulier(s) Employeur(s)</strong><br>${champ(c.employeur)}</div>
+      <div><strong>Signature de l'Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
+    </div>
+  `;
+}
+
+function fermerApercu(){
+  g('apercu-contrat').classList.remove('show');
+}
+
+/* ---------- Paramètres à mettre à jour chaque année ---------- */
+let SMIC_HORAIRE = 11.88;           // Valeur de secours
+let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant
+let COEFF_NET = 0.7812;             // Conversion indicative brut -> net (hors Alsace-Moselle)
+let modeUnite = 'brut';
+
+fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : null)
+  .then(cfg => {
+    if (cfg && cfg.smic_horaire) {
+      SMIC_HORAIRE = parseFloat(cfg.smic_horaire);
+      TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE;
+    }
+    if (cfg && cfg.coeff_net) COEFF_NET = parseFloat(cfg.coeff_net);
+    if (cfg && cfg.reduc_hc)  g('h-reduc').value = parseFloat(cfg.reduc_hc);
+  })
+  .catch(() => {});
+
+/* ---------- Outils ---------- */
+const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
+const num  = (n, d=2) => n.toLocaleString('fr-FR', {maximumFractionDigits:d});
+const val  = id => parseFloat(document.getElementById(id).value);
+const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
+
+function resBrutNet(v){
+  const brut = modeUnite === 'net' ? v / COEFF_NET : v;
+  const net  = modeUnite === 'net' ? v : v * COEFF_NET;
+  return `
+    <div class="res-duo">
+      <div><small>Net (estimé)</small><div class="big">${euro(net)}</div></div>
+      <div><small>Brut</small><div class="big">${euro(brut)}</div></div>
+    </div>
+    <div class="note" style="margin:0 0 10px">Conversion indicative à ${num(COEFF_NET * 100)} % (hors Alsace-Moselle).</div>`;
+}
+
+function setUnite(u){
+  modeUnite = u;
+  g('btnBrut').classList.toggle('on', u === 'brut');
+  g('btnNet').classList.toggle('on', u === 'net');
+  document.querySelectorAll('.lbl-unite').forEach(el => el.textContent = u);
+  document.querySelectorAll('.result').forEach(el => el.classList.remove('show'));
+  if (contratActif) utiliserContrat(contratActif, false);
+}
+
+function afficher(id, html, estErreur = false){
+  const el = document.getElementById(id);
+  const btnPdf = estErreur ? '' : `
+    <div class="no-print" style="margin-top:16px">
+      <button type="button" class="btn btn-sm btn-outline btn-pdf" onclick="exporterSimuPDF('${id}')">📄 Exporter ce calcul en PDF</button>
+    </div>`;
+  el.innerHTML = html + btnPdf;
+  el.classList.add('show');
+}
+function erreur(id, msg){
+  afficher(id, `<p style="color:var(--warn);font-weight:600">⚠️ ${msg}</p>`, true);
+}
+
+function exporterSimuPDF(id){
+  const resEl = document.getElementById(id);
+  const panel = resEl.closest('.panel');
+  const titre = panel ? panel.querySelector('h3').textContent : 'Simulation';
+  const c = contratActif ? lireContrats().find(x => x.id === contratActif) : null;
+  const enfant = c ? `Enfant concerné : <strong>${esc(c.prenom)} ${esc(c.nomEnfant || c.famille || '')}</strong><br>` : '';
+  const dateJour = new Date().toLocaleDateString('fr-FR');
+
+  g('print-simu').innerHTML = `
+    <div class="entete-pdf">
+      <div>
+        <strong>AssMat'Up & Clair</strong>
+        <div style="color:#636e72;font-size:.9rem">Récapitulatif de simulation – CCN IDCC 3239</div>
+      </div>
+      <div style="text-align:right;font-size:.9rem">
+        ${enfant}
+        Édité le ${dateJour}
+      </div>
+    </div>
+    <h2 style="text-align:left;font-size:1.4rem;margin-bottom:6px">${titre}</h2>
+    <div class="result show">${resEl.innerHTML}</div>
+    <div class="avert-pdf">
+      ⚠️ <strong>Document indicatif :</strong> cette simulation est établie à partir des données saisies. Elle ne remplace pas un bulletin de salaire Pajemploi ni un conseil juridique personnalisé.
+    </div>
+  `;
+
+  document.body.classList.add('print-simu');
+  window.onafterprint = () => document.body.classList.remove('print-simu');
+  window.print();
+}
+
+/* ---------- Onglets ---------- */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* Affiche le champ "semaines" uniquement en année incomplète */
+document.getElementById('m-type').addEventListener('change', e => {
+  document.getElementById('m-semaines-box').style.display =
+    e.target.value === 'incomplete' ? 'block' : 'none';
+});
+
+/* ---------- 1. Mensualisation ---------- */
+function calcMensu(){
+  const type = document.getElementById('m-type').value;
+  const taux = val('m-taux'), heures = val('m-heures');
+  let semaines = 52;
+  if (!taux || !heures) return erreur('r-mensu', 'Merci de renseigner le taux horaire et les heures par semaine.');
+  if (type === 'incomplete'){
+    semaines = val('m-semaines');
+    if (!semaines || semaines > 46) return erreur('r-mensu', 'En année incomplète, indiquez un nombre de semaines compris entre 1 et 46.');
+  }
+  const heuresMensu = Math.round(heures * semaines / 12 * 100) / 100;
+  const salaire = taux * heures * semaines / 12;
+
+  let alertes = '';
+  const minAffiche = modeUnite === 'net' ? TAUX_MIN_ASSMAT * COEFF_NET : TAUX_MIN_ASSMAT;
+  if (versBrut(taux) < TAUX_MIN_ASSMAT)
+    alertes += `<p style="color:var(--warn)">⚠️ Le taux saisi est inférieur au minimum conventionnel indicatif (${euro(minAffiche)} ${modeUnite}/heure).</p>`;
+  if (heures > 45)
+    alertes += `<p style="color:var(--warn)">⚠️ Au-delà de 45 h par semaine, les heures doivent être majorées.</p>`;
+
+  afficher('r-mensu', `
+    <div>Salaire de base mensualisé :</div>
+    ${resBrutNet(salaire)}
+    <ul>
+      <li>Calcul (${modeUnite}) : ${num(taux)} € × ${num(heures)} h × ${semaines} semaines ÷ 12</li>
+      <li>Heures mensualisées : <strong>${num(heuresMensu)} h / mois</strong></li>
+      ${type === 'complete'
+        ? '<li>Année complète : les congés payés sont inclus dans ce salaire.</li>'
+        : '<li>Année incomplète : les congés payés seront versés <strong>en plus</strong>.</li>'}
+    </ul>
+    ${alertes}
+    <p class="note">Hors indemnités d'entretien, de repas et kilométriques.</p>`);
+}
+
+/* ---------- 2. Absence à déduire ---------- */
+function calcAbsence(){
+  const salaire = val('a-salaire'), abs = val('a-absence'), prevues = val('a-prevues');
+  if (!salaire || !abs || !prevues) return erreur('r-absence', 'Merci de remplir tous les champs.');
+  if (abs > prevues) return erreur('r-absence', 'Les heures d\'absence ne peuvent pas dépasser les heures prévues dans le mois.');
+  const retenue = salaire * abs / prevues;
+  const reste = salaire - retenue;
+  const resteBrut = modeUnite === 'net' ? reste / COEFF_NET : reste;
+  const resteNet  = modeUnite === 'net' ? reste : reste * COEFF_NET;
+  afficher('r-absence', `
+    <div>Montant à déduire :</div>
+    ${resBrutNet(retenue)}
+    <ul>
+      <li>Calcul (${modeUnite}) : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
+      <li>Salaire de base après déduction : <strong>${euro(resteNet)} net</strong> / <strong>${euro(resteBrut)} brut</strong></li>
+    </ul>
+    <p class="note">Les heures d'absence déduites sont à noter : elles servent lors de la régularisation en année incomplète.</p>`);
+}
+
+/* ---------- 3. Heures complémentaires / majorées ---------- */
+function calcHC(){
+  const taux = val('h-taux'), contrat = val('h-contrat'), reel = val('h-reel');
+  const maj = val('h-maj') || 0, reduc = val('h-reduc') || 0;
+  if (!taux || !contrat || !reel) return erreur('r-hc', 'Merci de remplir le taux et les heures.');
+  if (reel <= contrat) return afficher('r-hc', '<p>Aucune heure en plus du contrat cette semaine : rien à ajouter.</p>');
+
+  const hComp = Math.max(0, Math.min(reel, 45) - contrat);
+  const hMaj  = Math.max(0, reel - Math.max(45, contrat));
+  const mtComp = hComp * taux;
+  const tauxMaj = taux * (1 + maj / 100);
+  const mtMaj  = hMaj * tauxMaj;
+  const total = mtComp + mtMaj;
+  const gain = versBrut(total) * reduc / 100;
+
+  afficher('r-hc', `
+    <div>Montant à ajouter au salaire :</div>
+    ${resBrutNet(total)}
+    <ul>
+      <li>Heures complémentaires (jusqu'à 45 h) : ${num(hComp)} h × ${num(taux)} € = <strong>${euro(mtComp)}</strong> (${modeUnite})</li>
+      <li>Heures majorées (au-delà de 45 h) : ${num(hMaj)} h × ${num(tauxMaj)} € = <strong>${euro(mtMaj)}</strong> (${modeUnite})</li>
+      <li>Réduction estimée des cotisations salariales : <strong>${euro(gain)}</strong> de net en plus</li>
+    </ul>
+    <p class="note">Ces heures bénéficient aussi d'une exonération d'impôt sur le revenu, dans la limite annuelle fixée par la loi. Si les heures « en plus » deviennent régulières, un avenant au contrat est conseillé.</p>`);
+}
+
+/* ---------- 4. Congés payés ---------- */
+function calcCP(){
+  const type = document.getElementById('c-type').value;
+  const taux = val('c-taux'), heures = val('c-heures');
+  let jours = val('c-jours');
+  const total = val('c-total');
+  if (!taux || !heures || !jours || !total) return erreur('r-cp', 'Merci de remplir tous les champs.');
+  jours = Math.min(30, Math.ceil(jours));
+
+  const maintien = jours * (heures / 6) * taux;
+  const dixPourcent = total * 0.10;
+  const meilleur = Math.max(maintien, dixPourcent);
+  const methode = dixPourcent > maintien ? 'règle du 10 %' : 'maintien de salaire';
+
+  let conclusion;
+  if (type === 'incomplete'){
+    conclusion = `
+      <div>Indemnité de congés payés à verser :</div>
+      ${resBrutNet(meilleur)}`;
+  } else {
+    const diff = Math.max(0, dixPourcent - maintien);
+    conclusion = diff > 0
+      ? `<div>Les CP sont inclus dans la mensualisation, mais le 10 % est plus favorable. Complément à verser :</div>
+         ${resBrutNet(diff)}`
+      : `<div>Les CP sont inclus dans la mensualisation et le maintien est plus favorable :</div>
+         <div class="big">Aucun complément</div>`;
+  }
+
+  afficher('r-cp', `
+    ${conclusion}
+    <ul>
+      <li>Jours retenus : ${jours} jours ouvrables</li>
+      <li>Maintien de salaire (${modeUnite}) : ${jours} j × (${num(heures)} h ÷ 6) × ${num(taux)} € = <strong>${euro(maintien)}</strong></li>
+      <li>Règle du 10 % (${modeUnite}) : ${euro(total)} × 10 % = <strong>${euro(dixPourcent)}</strong></li>
+      <li>Méthode la plus favorable : <strong>${methode}</strong></li>
+    </ul>
+    <p class="note">En année incomplète, les modalités de versement (en une fois en juin, lors de la prise principale des congés, ou au fur et à mesure) doivent être prévues au contrat.</p>`);
+}
+
+/* ---------- 5. Régularisation ---------- */
+function calcRegul(){
+  const taux = val('g-taux'), heures = val('g-heures'), semaines = val('g-semaines');
+  const mois = val('g-mois'), reelles = val('g-reelles'), deduites = val('g-deduites') || 0;
+  if (!taux || !heures || !semaines || !mois || !reelles) return erreur('r-regul', 'Merci de remplir tous les champs.');
+
+  const heuresMensu = heures * semaines / 12;
+  const payees = heuresMensu * mois - deduites;
+  const ecart = reelles - payees;
+
+  const detail = `
+    <ul>
+      <li>Heures mensualisées : ${num(heures)} h × ${num(semaines,0)} sem. ÷ 12 = ${num(heuresMensu)} h / mois</li>
+      <li>Heures payées : ${num(heuresMensu)} h × ${num(mois,0)} mois − ${num(deduites)} h déduites = <strong>${num(payees)} h</strong></li>
+      <li>Heures réellement effectuées : <strong>${num(reelles)} h</strong></li>
+    </ul>`;
+
+  if (ecart > 0){
+    const montant = ecart * taux;
+    afficher('r-regul', `
+      <div>Régularisation due à l'assistante maternelle :</div>
+      ${resBrutNet(montant)}
+      ${detail}
+      <p>Écart (${modeUnite}) : ${num(ecart)} h × ${num(taux)} € = ${euro(montant)}</p>
+      <p class="note">Cette somme s'ajoute au dernier salaire et entre dans la base de calcul des congés payés (10 %) et de l'indemnité de rupture.</p>`);
+  } else {
+    afficher('r-regul', `
+      <div>Résultat :</div>
+      <div class="big">Aucune régularisation due</div>
+      ${detail}
+      <p class="note">Les heures payées couvrent les heures effectuées. La régularisation ne se fait jamais en défaveur de la salariée : aucune somme n'est à rembourser.</p>`);
+  }
+}
+
+/* ---------- Démo : choix de la vue (gratuite / abonnée) ---------- */
+function setMode(mode){
+  const premium = (mode === 'abonnee');
+  document.body.classList.toggle('premium', premium);
+  localStorage.setItem('demoPremium', premium ? '1' : '0');
+  document.getElementById('btnGratuit').classList.toggle('on', !premium);
+  document.getElementById('btnAbonnee').classList.toggle('on', premium);
+}
+
+/* Boutons "S'abonner" de la section Tarifs */
+function activerDemo(){
+  setMode('abonnee');
+  allerA('simulateurs');
+}
+
+/* Bouton "Réinitialiser la démo" (si vous l'avez ajouté) */
+function reinitialiserDemo(){
+  setMode('gratuit');
+}
+
+/* Au chargement : reprendre la dernière vue choisie */
+setMode(localStorage.getItem('demoPremium') === '1' ? 'abonnee' : 'gratuit');
+
+/* ========== BOUTON RETOUR À L'ACCUEIL ========== */
+window.addEventListener('scroll', () => {
+  g('retour-haut').classList.toggle('show', window.scrollY > 400);
+});
+
+/* ========== NAVIGATION ENTRE LES PAGES ========== */
+function naviguer(){
+  const cible = location.hash.slice(1) || 'accueil';
+  const el = document.getElementById(cible);
+  const section = el ? el.closest('[data-page]') : null;
+  const page = section ? section.dataset.page : 'accueil';
+
+  if (page === 'contrats') {
+    fermerApercu();
+    fermerFormContrat();
+  }
+
+  // Afficher uniquement les sections de la page demandée
+  document.querySelectorAll('section[data-page]').forEach(s =>
+    s.classList.toggle('page-active', s.dataset.page === page));
+
+  // Mettre en valeur le lien du menu correspondant
+  const liens = document.querySelectorAll('nav ul a');
+  let trouve = false;
+  liens.forEach(a => {
+    const ok = a.getAttribute('href') === '#' + cible;
+    a.classList.toggle('actif', ok);
+    if (ok) trouve = true;
+  });
+  if (!trouve) liens.forEach(a =>
+    a.classList.toggle('actif', a.getAttribute('href') === '#' + page));
+
+  // Haut de page, ou descente jusqu'à la partie demandée (ex : les simulateurs)
+  const premiere = document.querySelector(`section[data-page="${page}"]`);
+  if (el && section && el !== premiere) el.scrollIntoView();
+  else window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* Aller vers une page ou une partie de page */
+function allerA(id){
+  if (location.hash === '#' + id) naviguer();
+  else location.hash = id;
+}
+
+/* ========== INITIALISATION AU CHARGEMENT ========== */
+afficherContrats();
+if (localStorage.getItem('contratActif')) utiliserContrat(localStorage.getItem('contratActif'), false);
+
+document.querySelectorAll('nav ul a').forEach(a => {
+  a.addEventListener('click', () => {
+    if (a.getAttribute('href') === '#contrats') {
+      fermerApercu();
+      fermerFormContrat();
+      window.scrollTo({top:0});
+    }
+  });
+});
+
+/* ========== AVIS UTILISATRICES ========== */
+const URL_AVIS = 'https://script.google.com/macros/s/AKfycbyawo07ThW8rDJZ9LNdWL1insIGhHNhjO9yM8UWgUeiReLzSooH_8irOSU5XUNqgaRXNA/exec';
+let noteAvis = 5;
+let avisCharges = [];
+let filtreNoteAvis = null;
+
+function setNoteAvis(n){
+  noteAvis = n;
+  document.querySelectorAll('#avis-etoiles span').forEach((s, i) => s.classList.toggle('on', i < n));
+}
+
+function filtrerAvis(n){
+  filtreNoteAvis = (filtreNoteAvis === n) ? null : n;
+  rendreAvis();
+}
+
+async function afficherAvis(){
+  try {
+    const r = await fetch(URL_AVIS);
+    if (r.ok) avisCharges = await r.json();
+  } catch(e) {}
+  rendreAvis();
+}
+
+function rendreAvis(){
+  if (!avisCharges.length) {
+    g('avis-resume').innerHTML = '';
+    g('avis-liste').innerHTML = `<div class="vide">Aucun avis pour le moment. Soyez la première personne à partager votre retour !</div>`;
+    return;
+  }
+
+  const total = avisCharges.length;
+  const comptes = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  let somme = 0;
+
+  avisCharges.forEach(a => {
+    const n = Math.min(5, Math.max(1, Math.round(Number(a.note) || 5)));
+    comptes[n]++;
+    somme += n;
+  });
+
+  const moy = somme / total;
+  const moyTxt = moy.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const etoilesMoy = '★'.repeat(Math.round(moy)) + '☆'.repeat(5 - Math.round(moy));
+
+  const barresHtml = [5, 4, 3, 2, 1].map(n => {
+    const pct = Math.round((comptes[n] / total) * 100);
+    const actif = filtreNoteAvis === n ? 'actif' : '';
+    return `
+      <div class="avis-bar-row ${actif}" onclick="filtrerAvis(${n})" title="Cliquer pour n'afficher que les avis ${n} ★">
+        <div class="avis-bar-lbl">${n} <span>★</span></div>
+        <div class="avis-bar-track"><div class="avis-bar-fill" style="width:${pct}%"></div></div>
+        <div class="avis-bar-nb">${comptes[n]}</div>
+      </div>`;
+  }).join('');
+
+  const infoFiltre = filtreNoteAvis
+    ? `<div class="avis-filtre-info">Affichage des avis <strong>${filtreNoteAvis} ★</strong> uniquement · <button type="button" class="btn btn-sm btn-outline" onclick="filtrerAvis(${filtreNoteAvis})">Tout afficher (${total})</button></div>`
+    : '';
+
+  g('avis-resume').innerHTML = `
+    <div class="avis-resume">
+      <div class="avis-moy">
+        <div class="score">${moyTxt} <small>/ 5</small></div>
+        <div class="etoiles">${etoilesMoy}</div>
+        <div class="total">Basé sur ${total} avis</div>
+      </div>
+      <div class="avis-bars">${barresHtml}</div>
+    </div>
+    ${infoFiltre}`;
+
+  const affiches = filtreNoteAvis
+    ? avisCharges.filter(a => Math.min(5, Math.max(1, Math.round(Number(a.note) || 5))) === filtreNoteAvis)
+    : avisCharges;
+
+  if (!affiches.length) {
+    g('avis-liste').innerHTML = `<div class="vide">Aucun avis avec ${filtreNoteAvis} ★ pour le moment.</div>`;
+    return;
+  }
+
+  g('avis-liste').innerHTML = affiches.map(a => {
+    const note = Math.min(5, Math.max(1, Math.round(Number(a.note) || 5)));
+    return `
+      <div class="avis-card">
+        <div class="etoiles">${'★'.repeat(note)}${'☆'.repeat(5 - note)}</div>
+        <p>« ${esc(a.msg)} »</p>
+        <div class="auteur">${esc(a.nom)} · <span style="font-weight:400;color:var(--muted)">${esc(a.role)}</span></div>
+      </div>`;
+  }).join('');
+}
+
+async function envoyerAvis(){
+  const nom = g('avis-nom').value.trim();
+  const role = g('avis-role').value;
+  const msg = g('avis-msg').value.trim();
+  if (!nom || !msg) return alert('Merci de renseigner votre prénom et votre commentaire.');
+
+  try {
+    await fetch(URL_AVIS, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ nom, role, note: noteAvis, msg })
+    });
+  } catch(e) {
+    return alert("Erreur lors de l'envoi. Merci de réessayer.");
+  }
+
+  g('avis-nom').value = '';
+  g('avis-msg').value = '';
+  setNoteAvis(5);
+  setTimeout(afficherAvis, 1000);
+  alert('Merci pour votre avis ! Il va apparaître sur le site dans un instant.');
+}
+
+afficherAvis();
+
+window.addEventListener('hashchange', naviguer);
+naviguer();
+</script>
+</body>
+</html>
+
   .container{max-width:1100px;margin:auto;padding:0 20px}
 
   /* Header */

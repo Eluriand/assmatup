@@ -356,13 +356,6 @@
 <!-- Bouton retour à l'accueil -->
 <button class="retour-haut" id="retour-haut" onclick="window.scrollTo({top:0})" title="Haut de page">↑</button>
 
-<!-- Sélecteur de vue (pour la créatrice) -->
-<div class="mode-switch">
-  <span>👁️ Vue :</span>
-  <button id="btnGratuit" onclick="setMode('gratuit')">Gratuite</button>
-  <button id="btnAbonnee" onclick="setMode('abonnee')">Abonnée</button>
-</div>
-
 <!-- ========== EN-TÊTE ========== -->
 <header>
   <div class="container">
@@ -381,7 +374,6 @@
         <li class="admin-only"><a href="#admin">⚙️ Admin</a></li>
       </ul>
       <button type="button" class="btn" id="btn-auth" onclick="ouvrirAuth()">Se connecter</button>
-      <a href="#tarifs" class="btn">Se connecter</a>
     </nav>
   </div>
 </header>
@@ -2269,13 +2261,10 @@ function calcRegul(){
   }
 }
 
-/* ---------- Démo : choix de la vue (gratuite / abonnée) ---------- */
+/* ---------- Gestion des droits d'affichage ---------- */
 function setMode(mode){
   const premium = (mode === 'abonnee');
   document.body.classList.toggle('premium', premium);
-  localStorage.setItem('demoPremium', premium ? '1' : '0');
-  document.getElementById('btnGratuit').classList.toggle('on', !premium);
-  document.getElementById('btnAbonnee').classList.toggle('on', premium);
 }
 
 /* Boutons "S'abonner" de la section Tarifs */
@@ -2284,13 +2273,13 @@ function activerDemo(){
   allerA('simulateurs');
 }
 
-/* Bouton "Réinitialiser la démo" (si vous l'avez ajouté) */
+/* Bouton "Réinitialiser la démo" */
 function reinitialiserDemo(){
   setMode('gratuit');
 }
 
-/* Au chargement : reprendre la dernière vue choisie */
-setMode(localStorage.getItem('demoPremium') === '1' ? 'abonnee' : 'gratuit');
+/* Au chargement : vue gratuite par défaut (la connexion débloque ensuite selon le compte) */
+setMode('gratuit');
 
 /* ========== BOUTON RETOUR À L'ACCUEIL ========== */
 window.addEventListener('scroll', () => {

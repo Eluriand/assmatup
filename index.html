@@ -1533,8 +1533,18 @@ function imprimerAnnexe7(id){
   const r = calculsContrat(c);
   const moisCourant = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   const moisTitre = moisCourant.charAt(0).toUpperCase() + moisCourant.slice(1);
-  const joursMoy = c.joursSemaine ? Math.round(parseFloat(c.joursSemaine) * 52 / 12) : 17;
+  const joursSem = c.joursSemaine ? parseFloat(c.joursSemaine) : 4;
+  const heuresSem = c.heures ? parseFloat(c.heures) : 0;
+  const joursMoy = Math.round(joursSem * 52 / 12);
   const repasParAssmat = (c.repasOption || '1') !== '2';
+
+  const lignesSaisieSem = [1, 2, 3, '4 / 5'].map((s, idx) => `
+    <tr>
+      <td><strong>Semaine ${s}</strong></td>
+      <td><input type="number" id="a7-sj-${idx}" step="0.5" value="${joursSem}" oninput="majAnnexe7()"></td>
+      <td><input type="number" id="a7-shp-${idx}" step="0.25" value="${heuresSem}" oninput="majAnnexe7()"></td>
+      <td><input type="text" id="a7-shr-${idx}" placeholder="ex : ${heuresSem} h (ou +2 h le mardi)" oninput="majAnnexe7()"></td>
+    </tr>`).join('');
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
@@ -1546,9 +1556,25 @@ function imprimerAnnexe7(id){
     </div>
 
     <div class="form-contrat show no-print" id="form-a7" data-id="${c.id}">
-      <h4 style="margin-bottom:12px">Saisir les informations du mois pour ${esc(c.prenom)}</h4>
+      <h4 style="margin-bottom:12px">1. Relevé des semaines du mois pour ${esc(c.prenom)}</h4>
+      <div style="max-width:280px;margin-bottom:12px">
+        <label for="a7-mois">Mois / Année</label>
+        <input type="text" id="a7-mois" value="${esc(moisTitre)}" oninput="majAnnexe7()">
+      </div>
+      <div style="overflow-x:auto;margin-bottom:20px">
+        <table class="adapt-form-table">
+          <tr>
+            <th>Semaine</th>
+            <th>Jours d'accueil</th>
+            <th>Heures prévues</th>
+            <th>Heures réelles / Déplacements / Ajustements</th>
+          </tr>
+          ${lignesSaisieSem}
+        </table>
+      </div>
+
+      <h4 style="margin-bottom:12px">2. Éléments de paie et déclaration Pajemploi</h4>
       <div class="grid">
-        <div><label for="a7-mois">Mois / Année</label><input type="text" id="a7-mois" value="${esc(moisTitre)}" oninput="majAnnexe7()"></div>
         <div><label for="a7-base">Salaire mensuel net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
         <div><label for="a7-deduc">Déductions absences (€ net)</label><input type="number" id="a7-deduc" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-ajout">Ajouts heures compl. / maj. (€ net)</label><input type="number" id="a7-ajout" step="0.01" value="0" oninput="majAnnexe7()"></div>
@@ -1579,6 +1605,18 @@ function majAnnexe7(){
   const v = k => parseFloat(g(k).value) || 0;
 
   const mois = esc(g('a7-mois').value || '____________');
+  const lignesSemHtml = [1, 2, 3, '4 / 5'].map((s, idx) => {
+    const j = g(`a7-sj-${idx}`).value.trim();
+    const hp = g(`a7-shp-${idx}`).value.trim();
+    const hr = g(`a7-shr-${idx}`).value.trim();
+    return `<tr>
+      <td>Semaine ${s}</td>
+      <td>${j ? esc(j) + ' j' : '____ j'}</td>
+      <td>${hp ? esc(hp) + ' h' : '____ h'}</td>
+      <td>${hr ? esc(hr) : '____________________________________'}</td>
+    </tr>`;
+  }).join('');
+
   const base = v('a7-base');
   const deduc = v('a7-deduc');
   const ajout = v('a7-ajout');
@@ -1598,23 +1636,35 @@ function majAnnexe7(){
 
   g('a7-apercu-doc').innerHTML = `
     <h3>Annexe 7 — Relevé mensuel récapitulatif et aide à la déclaration Pajemploi</h3>
-    <p style="margin-bottom:14px">
-      <strong>Mois concerné :</strong> ${mois} · <strong>Enfant :</strong> ${enfant}<br>
-      <strong>Employeur :</strong> ${champ(c.employeur)} · <strong>Assistant(e) maternel(le) :</strong> ${champ(c.assmat)}
+    <p style="margin-bottom:12px">
+      À remettre par l'assistant(e) maternel(le) aux parents employeurs à la fin de chaque mois AVANT la déclaration Pajemploi, puis à retourner signé.<br>
+      <strong>Enfant :</strong> ${enfant} · <strong>Employeur :</strong> ${champ(c.employeur)}
     </p>
+
     <table>
-      <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th style="width:22%">Montant / Valeur</th></tr>
+      <tr>
+        <th style="width:24%">Mois / Année : ${mois}</th>
+        <th style="width:15%">Jours accueil</th>
+        <th style="width:15%">Heures prévues</th>
+        <th>Heures réelles / Déplacements / Ajustements</th>
+      </tr>
+      ${lignesSemHtml}
+    </table>
+
+    <table>
+      <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th style="width:20%">Montant (€)</th></tr>
       <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat (${euro(r.salaire)} brut / ${euro(r.salaireNet)} net)</td><td>${euro(base)}</td></tr>
-      <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées / abs. salarié</td><td>${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
-      <tr><td>Ajouts (heures complémentaires / majorées)</td><td>Selon heures effectuées</td><td>${ajout ? '+ ' + euro(ajout) : '0,00 €'}</td></tr>
+      <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées enfant / abs. salarié</td><td>${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
+      <tr><td>Ajouts (heures complémentaires / majorées / extra)</td><td>Selon heures effectuées et majorations</td><td>${ajout ? '+ ' + euro(ajout) : '0,00 €'}</td></tr>
       <tr><td><strong>Salaire net à déclarer sur Pajemploi</strong></td><td>Total salaire net versé du mois</td><td><strong>${euro(netPajemploi)}</strong></td></tr>
-      <tr><td>Nombre d'heures normales / majorées Pajemploi</td><td>À reporter sur la déclaration</td><td>${num(hNorm)} h norm. / ${num(hMaj)} h maj.</td></tr>
-      <tr><td>Nombre de jours d'activité / congés payés</td><td>À reporter sur la déclaration</td><td>${num(jAct, 0)} j act. / ${num(jCP, 0)} j CP</td></tr>
+      <tr><td>Nombre d'heures normales / majorées Pajemploi</td><td>À reporter sur la déclaration Pajemploi</td><td>${num(hNorm)} h norm. / ${num(hMaj)} h maj.</td></tr>
+      <tr><td>Nombre de jours d'activité / congés payés</td><td>À reporter sur la déclaration Pajemploi</td><td>${num(jAct, 0)} j act. / ${num(jCP, 0)} j CP</td></tr>
       <tr><td>Indemnités d'entretien</td><td>${num(jEnt, 0)} jours × ${euro(tEnt)}</td><td>${euro(totEnt)}</td></tr>
       <tr><td>Indemnités de repas</td><td>${num(nRep, 0)} repas × ${euro(tRep)}</td><td>${euro(totRep)}</td></tr>
-      <tr><td><strong>TOTAL VERSÉ À L'ASSISTANT(E) MATERNEL(LE)</strong></td><td>Salaire net + indemnités d'entretien et de repas</td><td><strong>${euro(totalVerse)}</strong></td></tr>
+      <tr><td><strong>TOTAL VERSÉ À L'ASSISTANT(E) MATERNEL(LE)</strong></td><td>Salaire + indemnités d'entretien et de repas</td><td><strong>${euro(totalVerse)}</strong></td></tr>
     </table>
-    <p style="margin-top:16px">Relevé remis le : ${aujourdhui} — Retourné signé le : ___/___/___</p>
+
+    <p style="margin-top:14px">Relevé remis le : ${aujourdhui} — Retourné signé le : ___/___/___</p>
     <div class="signatures">
       <div><strong>Signature du / des Particulier(s) Employeur(s)</strong><br>${champ(c.employeur)}</div>
       <div><strong>Signature de l'Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>

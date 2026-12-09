@@ -1622,6 +1622,10 @@ function majAnnexe7(){
   `;
 }
 
+function fermerApercu(){
+  g('apercu-contrat').classList.remove('show');
+}
+
 /* ---------- Paramètres à mettre à jour chaque année ---------- */
 let SMIC_HORAIRE = 11.88;           // Valeur de secours
 let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant

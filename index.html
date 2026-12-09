@@ -361,6 +361,10 @@
       <label for="auth-email">Adresse e-mail</label>
       <input type="email" id="auth-email" placeholder="exemple@mail.fr">
     </div>
+	<div id="auth-mdp-box" style="margin-bottom:14px">
+      <label for="auth-mdp">Mot de passe</label>
+      <input type="password" id="auth-mdp" placeholder="Votre mot de passe">
+    </div>
     <div id="auth-mdp2-box" style="margin-bottom:14px;display:none">
       <label for="auth-mdp2">Confirmer le mot de passe</label>
       <input type="password" id="auth-mdp2" placeholder="Retapez votre mot de passe">
@@ -2409,7 +2413,6 @@ async function validerAuth(){
   if (password.length < 6) return msgAuth('Le mot de passe doit contenir au moins 6 caractères.');
 
   if (authMode === 'signup') {
-	if (authMode === 'signup') {
     if (password !== g('auth-mdp2').value) return msgAuth('Les deux mots de passe ne correspondent pas.');
     const { data, error } = await sb.auth.signUp({ email, password });
     if (error) return msgAuth(error.message);

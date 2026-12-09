@@ -361,9 +361,9 @@
       <label for="auth-email">Adresse e-mail</label>
       <input type="email" id="auth-email" placeholder="exemple@mail.fr">
     </div>
-    <div id="auth-mdp-box" style="margin-bottom:14px">
-      <label for="auth-mdp">Mot de passe</label>
-      <input type="password" id="auth-mdp" placeholder="Votre mot de passe">
+    <div id="auth-mdp2-box" style="margin-bottom:14px;display:none">
+      <label for="auth-mdp2">Confirmer le mot de passe</label>
+      <input type="password" id="auth-mdp2" placeholder="Retapez votre mot de passe">
     </div>
     <div id="auth-msg" style="font-size:.9rem;margin-bottom:12px;display:none"></div>
     <button type="button" class="btn" style="width:100%" id="auth-submit" onclick="validerAuth()">Se connecter</button>
@@ -2382,6 +2382,8 @@ function setAuthMode(m){
   authMode = m;
   g('auth-msg').style.display = 'none';
   g('auth-mdp-box').style.display = (m === 'oublie') ? 'none' : 'block';
+  g('auth-mdp2-box').style.display = (m === 'signup') ? 'block' : 'none';
+  g('auth-mdp2').value = '';
   g('auth-titre').textContent = m === 'login' ? 'Connexion' : (m === 'signup' ? 'Créer un compte' : 'Mot de passe oublié');
   g('auth-submit').textContent = m === 'login' ? 'Se connecter' : (m === 'signup' ? "S'inscrire" : 'Envoyer le lien');
   g('lien-inscription').textContent = m === 'login' ? 'Créer un compte' : 'Déjà un compte ? Se connecter';
@@ -2407,6 +2409,8 @@ async function validerAuth(){
   if (password.length < 6) return msgAuth('Le mot de passe doit contenir au moins 6 caractères.');
 
   if (authMode === 'signup') {
+	if (authMode === 'signup') {
+    if (password !== g('auth-mdp2').value) return msgAuth('Les deux mots de passe ne correspondent pas.');
     const { data, error } = await sb.auth.signUp({ email, password });
     if (error) return msgAuth(error.message);
     if (data && data.session) {

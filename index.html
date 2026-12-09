@@ -344,6 +344,15 @@
   .user-only{display:none !important}
   body.connectee .user-only{display:inline-block !important}
   
+  /* Rappels automatiques */
+  .rappels-box{background:#fff8eb;border:2px solid #fdcb6e;border-radius:var(--radius);padding:16px 20px;margin-bottom:22px;font-size:.93rem}
+  .rappels-box.ok{background:#f0faf6;border-color:#55efc4}
+  .rappels-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px}
+  .rappels-head strong{color:#b7791f;font-size:1rem}
+  .rappels-box.ok .rappels-head strong{color:#00896b}
+  .rappels-box ul{margin:6px 0 0 20px}
+  .rappels-box li{margin-bottom:5px;color:var(--text)}
+  
   </style>
 
 </head>
@@ -949,7 +958,10 @@
         </div>
       </div><!-- fin de form-contrat -->
 
-      <!-- Liste des contrats (en dehors du formulaire !) -->
+      <!-- Rappels & échéances automatiques -->
+      <div id="rappels-contrats" class="no-print"></div>
+	  
+	  <!-- Liste des contrats (en dehors du formulaire !) -->
       <div class="contrats-liste" id="contrats-liste"></div>
 
       <!-- Aperçu du contrat prêt à imprimer -->
@@ -977,9 +989,9 @@
       <div class="feature"><div class="ico">🧮</div><h4>Calculs fiables</h4><p>Basés sur la convention collective des particuliers employeurs et de l'emploi à domicile (IDCC 3239).</p></div>
       <div class="feature"><div class="ico">💡</div><h4>Explications claires</h4><p>Chaque résultat est détaillé pas à pas, pour comprendre et pouvoir expliquer le calcul aux parents.</p></div>
       <div class="feature"><div class="ico">👶</div><h4>Suivi par enfant</h4><p>Enregistrez vos contrats et retrouvez l'historique de vos calculs. <span class="soon">Abonnées</span></p></div>
-      <div class="feature"><div class="ico">📄</div><h4>Export PDF</h4><p>Un récapitulatif propre à transmettre aux parents employeurs. <span class="soon">Bientôt</span></p></div>
-      <div class="feature"><div class="ico">✍️</div><h4>Aide au contrat</h4><p>Un assistant pas à pas pour rédiger le contrat de travail. <span class="soon">Bientôt</span></p></div>
-      <div class="feature"><div class="ico">🔔</div><h4>Rappels</h4><p>Revalorisation du SMIC, échéances de congés payés, fin de période de référence… <span class="soon">Bientôt</span></p></div>
+      <div class="feature"><div class="ico">📄</div><h4>Export PDF</h4><p>Un récapitulatif propre à transmettre aux parents employeurs. <span class="soon">Abonnées</span></p></div>
+      <div class="feature"><div class="ico">✍️</div><h4>Aide au contrat</h4><p>Un assistant pas à pas pour rédiger le contrat de travail. <span class="soon">Abonnées</span></p></div>
+      <div class="feature"><div class="ico">🔔</div><h4>Rappels</h4><p>Revalorisation du SMIC, échéances de congés payés, fin de période de référence… <span class="soon">Abonnées</span></p></div>
     </div>
   </div>
 </section>
@@ -1505,8 +1517,72 @@ function restaurerContrats(input){
   reader.readAsText(fichier);
 }
 
+/* Rappels automatiques (dates clés CCN + anniversaires des contrats) */
+function afficherRappels(){
+  const zone = g('rappels-contrats');
+  if (!zone) return;
+
+  const auj = new Date();
+  const mois = auj.getMonth() + 1; // 1 = janvier ... 12 = décembre
+  const jour = auj.getDate();
+  const rappels = [];
+
+  // 1. Dates clés annuelles de la convention collective
+  if (mois === 1 && jour <= 20) {
+    rappels.push('💶 <strong>Nouvelle année :</strong> pensez à vérifier les éventuelles revalorisations du SMIC horaire et du minimum garanti.');
+  }
+  if (mois === 2) {
+    rappels.push('🏖️ <strong>Échéance du 1er mars :</strong> pensez à fixer par écrit les dates des congés payés avec les parents employeurs (Annexe 6).');
+  }
+  if ((mois === 5 && jour >= 15) || (mois === 6 && jour <= 15)) {
+    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant (et les jours supplémentaires pour enfant à charge).');
+  }
+  if (jour >= 25) {
+    rappels.push('📅 <strong>Fin de mois :</strong> pensez à préparer et imprimer le <em>Relevé mensuel</em> avant la déclaration Pajemploi.');
+  }
+
+  // 2. Date anniversaire des contrats en année incomplète (régularisation)
+  lireContrats().forEach(c => {
+    if (c.type !== 'incomplete' || !c.debut) return;
+    const embauche = new Date(c.debut + 'T00:00:00');
+    if (isNaN(embauche)) return;
+
+    const anniv = new Date(auj.getFullYear(), embauche.getMonth(), embauche.getDate());
+    let diffJours = Math.round((anniv - auj) / 86400000);
+    if (diffJours < -15) {
+      anniv.setFullYear(auj.getFullYear() + 1);
+      diffJours = Math.round((anniv - auj) / 86400000);
+    }
+
+    if (diffJours >= -15 && diffJours <= 30 && auj > embauche) {
+      const dateTxt = anniv.toLocaleDateString('fr-FR');
+      rappels.push(`⚖️ <strong>Contrat de ${esc(c.prenom)} :</strong> date anniversaire le ${dateTxt} — pensez à établir le point annuel de régularisation prévisionnelle (Annexe 5).`);
+    }
+  });
+
+  if (!rappels.length) {
+    zone.innerHTML = `
+      <div class="rappels-box ok">
+        <div class="rappels-head">
+          <strong>🔔 Rappels : aucune échéance urgente aujourd'hui</strong>
+        </div>
+        <div style="font-size:.86rem;color:var(--muted)">Prochains repères automatiques : relevé mensuel dès le 25 du mois, dates de CP (février), calcul des CP (fin mai) et dates anniversaires.</div>
+      </div>`;
+    return;
+  }
+
+  zone.innerHTML = `
+    <div class="rappels-box">
+      <div class="rappels-head">
+        <strong>🔔 Rappels &amp; échéances du moment</strong>
+      </div>
+      <ul>${rappels.map(r => `<li>${r}</li>`).join('')}</ul>
+    </div>`;
+}
+
 /* Affichage des fiches */
 function afficherContrats(){
+  afficherRappels();
   const liste = lireContrats();
   const zone = g('contrats-liste');
   if (!liste.length){
@@ -2673,10 +2749,13 @@ async function sauverProfilAssmat(){
 
 async function changerMdpProfil(){
   const mdp = g('prof-new-mdp').value;
+  const mdp2 = g('prof-new-mdp2').value;
   if (mdp.length < 6) return alert('Le mot de passe doit faire au moins 6 caractères.');
+  if (mdp !== mdp2) return alert('Les deux mots de passe ne correspondent pas.');
   const { error } = await sb.auth.updateUser({ password: mdp });
   if (error) return alert('Erreur : ' + error.message);
   g('prof-new-mdp').value = '';
+  g('prof-new-mdp2').value = '';
   alert('Votre mot de passe a bien été modifié !');
 }
 

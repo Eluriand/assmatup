@@ -626,7 +626,12 @@
 
       <div class="espace-head">
         <h3>👶 Mes enfants accueillis</h3>
-        <button class="btn" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sm btn-outline" onclick="sauvegarderContrats()" title="Télécharger une copie de vos fiches">💾 Sauvegarder</button>
+          <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
+          <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
+          <button class="btn" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
+        </div>
       </div>
 
       <!-- Formulaire d'ajout / modification -->
@@ -1240,6 +1245,50 @@ function supprimerContrat(id){
   ecrireContrats(lireContrats().filter(x => x.id !== id));
   if (contratActif === id) retirerContratActif();
   afficherContrats();
+}
+
+/* Sauvegarde et restauration des contrats (fichier .json) */
+function sauvegarderContrats(){
+  const liste = lireContrats();
+  if (!liste.length) return alert('Aucun contrat à sauvegarder pour le moment.');
+  const blob = new Blob([JSON.stringify(liste, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href = URL.createObjectURL(blob);
+  a.download = `assmatup-contrats-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function restaurerContrats(input){
+  const fichier = input.files[0];
+  if (!fichier) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const importes = JSON.parse(e.target.result);
+      if (!Array.isArray(importes)) throw new Error();
+      const actuels = lireContrats();
+      let ajoutes = 0, maj = 0;
+
+      importes.forEach(c => {
+        if (!c || !c.prenom) return;
+        const id = c.id || (Date.now().toString() + Math.random().toString(36).slice(2, 6));
+        c.id = id;
+        const idx = actuels.findIndex(x => x.id === id);
+        if (idx >= 0) { actuels[idx] = c; maj++; }
+        else { actuels.push(c); ajoutes++; }
+      });
+
+      ecrireContrats(actuels);
+      afficherContrats();
+      alert(`Restauration terminée : ${ajoutes} contrat(s) ajouté(s), ${maj} mis à jour.`);
+    } catch(err) {
+      alert('Fichier invalide. Merci de sélectionner un fichier de sauvegarde .json créé depuis ce site.');
+    }
+    input.value = '';
+  };
+  reader.readAsText(fichier);
 }
 
 /* Affichage des fiches */

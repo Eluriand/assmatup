@@ -1439,7 +1439,7 @@
 </footer>
 
 <!-- ========== SCRIPTS ========== -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 
 /* ========== MES CONTRATS ========== */
@@ -2500,10 +2500,13 @@ afficherAvis();
 window.addEventListener('hashchange', naviguer);
 naviguer();
 
+window.addEventListener('hashchange', naviguer);
+naviguer();
+
 /* ========== CONNEXION SUPABASE & ADMINISTRATION ========== */
 const SUPABASE_URL = 'https://vtoqnuweuldqgbpjaqbm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3FudXdldWxkcWdicGphcWJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTIwMDUsImV4cCI6MjExMjM4ODAwNX0.L71twXfvXYRDT5x3aCeRqBAg06UJxijfgP6Vqdav0yQ';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let utilisateurActuel = null;
 let roleActuel = 'gratuit';
@@ -2547,7 +2550,7 @@ else profilAssmat = {};
   if (roleActuel === 'admin') chargerDonneesAdmin();
 }
 
-sb.auth.onAuthStateChange((event) => {
+if (sb) sb.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') {
     const nouveau = prompt('Entrez votre nouveau mot de passe (6 caractères minimum) :');
     if (nouveau && nouveau.length >= 6) {
@@ -2866,9 +2869,11 @@ async function changerMdpProfil(){
   alert('Votre mot de passe a bien été modifié !');
 }
 
-chargerConfigSupabase();
-chargerFichesSupabase();
-chargerSession();
+if (sb) {
+  chargerConfigSupabase();
+  chargerFichesSupabase();
+  chargerSession();
+}
 
 /* ========== FORMULAIRE DE CONTACT ========== */
 function envoyerContact(){

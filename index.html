@@ -2497,6 +2497,9 @@ async function envoyerAvis(){
 
 afficherAvis();
 
+window.addEventListener('hashchange', naviguer);
+naviguer();
+
 /* ========== CONNEXION SUPABASE & ADMINISTRATION ========== */
 const SUPABASE_URL = 'https://vtoqnuweuldqgbpjaqbm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3FudXdldWxkcWdicGphcWJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTIwMDUsImV4cCI6MjExMjM4ODAwNX0.L71twXfvXYRDT5x3aCeRqBAg06UJxijfgP6Vqdav0yQ';
@@ -2877,8 +2880,6 @@ function envoyerContact(){
   window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[AssMat\'Up & Clair] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
 
-window.addEventListener('hashchange', naviguer);
-naviguer();
 </script>
 </body>
 </html>

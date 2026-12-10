@@ -1439,7 +1439,7 @@
 </footer>
 
 <!-- ========== SCRIPTS ========== -->
-<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 
 /* ========== MES CONTRATS ========== */
@@ -2591,6 +2591,7 @@ function msgAuth(txt, ok = false){
 async function validerAuth(){
   const email = g('auth-email').value.trim();
   const password = g('auth-mdp').value;
+  if (!sb) return msgAuth("Le module de connexion n'est pas chargé (vérifiez la présence de supabase.js sur GitHub).");
   if (!email) return msgAuth('Merci de saisir votre adresse e-mail.');
 
   if (authMode === 'oublie') {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AssMat'Up & Clair – Simulateurs pour assistantes maternelles</title>
+<title>Assmat + – Simulateurs pour assistantes maternelles et employeurs</title>
 <meta name="description" content="Simulateurs de calcul pour assistantes maternelles : mensualisation, congés payés, régularisation, absences, heures complémentaires.">
 <style>
   /* Sélecteur de vue (pour la créatrice) */
@@ -411,7 +411,7 @@
 <header>
   <div class="container">
     <nav>
-      <a href="#accueil" class="logo"><span>AssMat'Up & Clair</span></a>
+      <a href="#accueil" class="logo">Assmat <span>+</span></a>
       <ul>
         <li><a href="#accueil">Accueil</a></li>
         <li><a href="#simulateurs">Simulateurs</a></li>
@@ -2227,7 +2227,7 @@ function exporterSimuPDF(id){
   g('print-simu').innerHTML = `
     <div class="entete-pdf">
       <div>
-        <strong>AssMat'Up & Clair</strong>
+        <strong>Assmat +</strong>
         <div style="color:#636e72;font-size:.9rem">Récapitulatif de simulation – CCN IDCC 3239</div>
       </div>
       <div style="text-align:right;font-size:.9rem">
@@ -3043,7 +3043,7 @@ function envoyerContact(){
   const msg = g('ct-msg').value.trim();
   if (!nom || !msg) return alert('Merci de renseigner votre nom et votre message.');
   const emailAdmin = 'lancelle.danielle@neuf.fr';
-  window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[AssMat\'Up & Clair] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
+  window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[Assmat +] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
 
 </script>

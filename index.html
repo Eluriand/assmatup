@@ -1422,7 +1422,7 @@
       Activité (APE) : 8559B – Autres enseignements<br>
       SIREN : 911 287 977 · SIRET : 911 287 977 00019<br>
       Adresse : 12 chemin de la montagne, 66740 Laroque-des-Albères<br>
-      E-mail : [lancelle.danielle@neuf.fr]<br>
+      E-mail : lancelle.danielle@neuf.fr<br>
       Directrice de la publication : Danielle Lancelle</p>
 
       <h3 style="margin-top:22px">2. Hébergement et données</h3>
@@ -1447,7 +1447,7 @@
       <h3>1. Objet</h3>
       <p>Les présentes Conditions Générales de Vente régissent l'accès aux services payants du site <strong>Assmat +</strong> (simulateurs avancés, espace « Mes contrats », génération de contrat et relevé mensuel, export PDF, rappels).</p>
 
-      <<h3 style="margin-top:20px">2. Tarifs et modalités d'abonnement</h3>
+      <h3 style="margin-top:20px">2. Tarifs et modalités d'abonnement</h3>
       <p>Les prix sont indiqués en euros TTC (TVA non applicable, art. 293 B du CGI) :</p>
       <ul style="margin:8px 0 12px 20px">
         <li><strong>Offre Découverte :</strong> gratuite (accès aux simulateurs Mensualisation et Heures complémentaires, à la FAQ et à un aperçu de fiches pédagogiques).</li>
@@ -2668,18 +2668,23 @@ function appliquerDroits(){
 async function chargerSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user) {
-  utilisateurActuel = session.user;
-  const { data } = await sb.from('profiles').select('role, invite_email').eq('id', session.user.id).single();
-  roleActuel = data ? data.role : 'gratuit';
-  inviteEmailActuel = data ? (data.invite_email || '') : '';
-  if (roleActuel === 'gratuit') {
-    const { data: partage } = await sb.rpc('a_acces_partage');
-    if (partage) roleActuel = 'abonnee_partage';
+    utilisateurActuel = session.user;
+    const { data } = await sb.from('profiles').select('role, invite_email').eq('id', session.user.id).single();
+    roleActuel = data ? data.role : 'gratuit';
+    inviteEmailActuel = data ? (data.invite_email || '') : '';
+    if (roleActuel === 'gratuit') {
+      const { data: partage } = await sb.rpc('a_acces_partage');
+      if (partage) roleActuel = 'abonnee_partage';
+    }
+  } else {
+    utilisateurActuel = null;
+    roleActuel = 'gratuit';
+    inviteEmailActuel = '';
   }
-} else {
-  utilisateurActuel = null;
-  roleActuel = 'gratuit';
-  inviteEmailActuel = '';
+  appliquerDroits();
+  if (utilisateurActuel) chargerProfilAssmat();
+  else profilAssmat = {};
+  if (roleActuel === 'admin') chargerDonneesAdmin();
 }
 
 if (sb) sb.auth.onAuthStateChange((event) => {

@@ -358,6 +358,12 @@
   
   .btn:disabled{opacity:.45;cursor:not-allowed}
   
+  /* Compteurs Admin & Statuts d'abonnement */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+  .stat-box{background:#f8f7ff;border:2px solid #e0dcff;border-radius:12px;padding:14px;text-align:center}
+  .stat-box strong{display:block;font-size:1.7rem;color:var(--primary)}
+  .stat-box span{font-size:.85rem;color:var(--muted);font-weight:600}
+  
   </style>
 
 </head>
@@ -401,6 +407,20 @@
       <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
     </div>
     <div id="modal-fiche-contenu" class="fiche-contenu" style="line-height:1.6"></div>
+  </div>
+</div>
+
+<!-- Fenêtre discrète d'invitation à laisser un avis avant départ -->
+<div class="modal-bg" id="modal-exit-avis">
+  <div class="modal-box" style="max-width:500px;text-align:center">
+    <button class="modal-close" onclick="fermerExitAvis()">✖</button>
+    <div style="font-size:2.2rem;margin-bottom:8px">💬</div>
+    <h3 style="color:var(--primary);margin-bottom:12px">Assmat + vous a aidé à y voir plus clair ?</h3>
+    <p style="color:var(--muted);font-size:.95rem;margin-bottom:20px">Avant de quitter le site, n'hésitez pas à nous laisser un avis et à faire parler d'<strong>Assmat +</strong> autour de vous — à d'autres assistants maternels ou à des parents employeurs. Vos retours aident la plateforme à évoluer au plus près de vos besoins !</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button type="button" class="btn" onclick="fermerExitAvis();allerA('avis')">✍️ Laisser un avis</button>
+      <button type="button" class="btn btn-outline" onclick="fermerExitAvis()">Fermer</button>
+    </div>
   </div>
 </div>
 
@@ -1246,13 +1266,20 @@
     <h2>👤 Mon Profil</h2>
     <p class="subtitle">Vos informations professionnelles sont enregistrées pour pré-remplir vos futurs contrats.</p>
 
-    <!-- Statut du compte -->
+    <!-- Statut du compte & Mon abonnement -->
     <div class="admin-card">
-      <h3>📌 Mon compte</h3>
+      <h3>📌 Mon abonnement</h3>
       <p><strong>Adresse e-mail :</strong> <span id="prof-email">—</span></p>
       <p style="margin-top:6px"><strong>Statut :</strong> <span id="prof-statut" class="fiche-tag">Gratuit</span></p>
+      <p id="prof-abo-details" style="margin-top:6px;font-size:.92rem;color:var(--muted)"></p>
       <div id="prof-upgrade" style="margin-top:14px">
         <a href="#tarifs" class="btn btn-sm">💎 Passer à l'offre Abonnée</a>
+      </div>
+      <div id="prof-resilier-box" style="margin-top:14px;display:none">
+        <button type="button" class="btn btn-sm btn-danger" onclick="resilierMonAbonnement()">Résilier mon abonnement</button>
+      </div>
+      <div style="margin-top:14px">
+        <a href="#avis" class="btn btn-sm btn-outline">✍️ Laisser un avis</a>
       </div>
     </div>
 	
@@ -1383,10 +1410,10 @@
       <div id="adm-fiches-liste" style="margin-top:20px"></div>
     </div>
 
-    <!-- 3. Gestion des comptes -->
+    <!-- 3. Tableau de bord des abonnements & comptes -->
     <div class="admin-card">
-      <h3>👥 Comptes inscrits et abonnements</h3>
-      <p style="color:var(--muted);font-size:.9rem">Activez ou retirez un accès « Abonnée » manuellement en attendant le paiement en ligne.</p>
+      <h3>📊 Suivi des abonnements &amp; Comptes inscrits</h3>
+      <div class="stats-grid" id="adm-stats"></div>
       <div style="overflow-x:auto" id="adm-users-liste"></div>
     </div>
 
@@ -1531,7 +1558,7 @@
     <div class="disclaimer">
       ⚠️ <strong>Avertissement :</strong> les résultats fournis sont des simulations indicatives, établies à partir des informations saisies. Ils ne remplacent pas un conseil juridique personnalisé. Les montants légaux (SMIC, taux de cotisations…) évoluent régulièrement.
     </div>
-    <p>© 2025 Assmat + – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
+    <p>© 2025 Assmat + – <a href="#avis" style="color:#a29bfe">Laisser un avis</a> · <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
   </div>
 </footer>
 
@@ -2625,7 +2652,7 @@ async function envoyerAvis(){
   g('avis-msg').value = '';
   setNoteAvis(5);
   setTimeout(afficherAvis, 1000);
-  alert('Merci pour votre avis ! Il va apparaître sur le site dans un instant.');
+  alert("Merci pour votre avis ! Il a bien été transmis et sera publié dès validation par l'administratrice.");
 }
 
 afficherAvis();
@@ -2644,6 +2671,7 @@ let authMode = 'login';
 let fichesDb = [];
 let profilAssmat = {};
 let inviteEmailActuel = '';
+let formuleActuelle = 'gratuit', statutAboActuel = 'inactif', echeanceActuelle = '';
 const CHAMPS_PROFIL = ['assmat','agrement','dateAgrement','capacite','assuranceRC','assuranceAuto','adresseAssmat','cpAssmat','villeAssmat','telephoneAssmat','emailAssmat','typeLieu','lieuAccueil'];
 
 /* Appliquer les droits sur le site */
@@ -2669,9 +2697,12 @@ async function chargerSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user) {
     utilisateurActuel = session.user;
-    const { data } = await sb.from('profiles').select('role, invite_email').eq('id', session.user.id).single();
+    const { data } = await sb.from('profiles').select('role, invite_email, formule, statut_abo, date_echeance').eq('id', session.user.id).single();
     roleActuel = data ? data.role : 'gratuit';
     inviteEmailActuel = data ? (data.invite_email || '') : '';
+    formuleActuelle = data ? (data.formule || 'gratuit') : 'gratuit';
+    statutAboActuel = data ? (data.statut_abo || 'inactif') : 'inactif';
+    echeanceActuelle = data ? (data.date_echeance || '') : '';
     if (roleActuel === 'gratuit') {
       const { data: partage } = await sb.rpc('a_acces_partage');
       if (partage) roleActuel = 'abonnee_partage';
@@ -2841,22 +2872,52 @@ async function chargerDonneesAdmin(){
 
   const { data: users } = await sb.from('profiles').select('*').order('email');
   if (users) {
+    const abosActifs = users.filter(u => u.role === 'abonnee');
+    const nbMensuels = abosActifs.filter(u => u.formule === 'mensuel').length;
+    const nbAnnuels  = abosActifs.filter(u => u.formule === 'annuel').length;
+    const nbPartages = abosActifs.filter(u => u.invite_email).length;
+
+    g('adm-stats').innerHTML = `
+      <div class="stat-box"><strong>${abosActifs.length}</strong><span>Abonnements actifs</span></div>
+      <div class="stat-box"><strong>${nbMensuels}</strong><span>Mensuels (8,90 €)</span></div>
+      <div class="stat-box"><strong>${nbAnnuels}</strong><span>Annuels (79 €)</span></div>
+      <div class="stat-box"><strong>${nbPartages}</strong><span>Accès partagés</span></div>
+    `;
+
     g('adm-users-liste').innerHTML = `
       <table class="admin-table">
-        <tr><th>E-mail</th><th>Statut / Rôle</th></tr>
+        <tr><th>E-mail</th><th>Rôle</th><th>Formule</th><th>Statut</th><th>Échéance</th><th>Accès partagé</th></tr>
         ${users.map(u => `
           <tr>
             <td>${esc(u.email)}</td>
             <td>
-              <select onchange="changerRoleUser('${u.id}', this.value)">
+              <select onchange="majAboAdmin('${u.id}', {role: this.value})">
                 <option value="gratuit" ${u.role === 'gratuit' ? 'selected' : ''}>Gratuite</option>
                 <option value="abonnee" ${u.role === 'abonnee' ? 'selected' : ''}>Abonnée</option>
-                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Administratrice</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
               </select>
             </td>
+            <td>
+              <select onchange="majAboAdmin('${u.id}', {formule: this.value})">
+                <option value="gratuit" ${u.formule === 'gratuit' ? 'selected' : ''}>—</option>
+                <option value="mensuel" ${u.formule === 'mensuel' ? 'selected' : ''}>Mensuel</option>
+                <option value="annuel" ${u.formule === 'annuel' ? 'selected' : ''}>Annuel</option>
+              </select>
+            </td>
+            <td>
+              <select onchange="majAboAdmin('${u.id}', {statut_abo: this.value})">
+                <option value="inactif" ${u.statut_abo === 'inactif' ? 'selected' : ''}>Inactif</option>
+                <option value="actif" ${u.statut_abo === 'actif' ? 'selected' : ''}>Actif</option>
+                <option value="resiliation_programmee" ${u.statut_abo === 'resiliation_programmee' ? 'selected' : ''}>Résil. programmée</option>
+                <option value="resilie" ${u.statut_abo === 'resilie' ? 'selected' : ''}>Résilié</option>
+              </select>
+            </td>
+            <td><input type="date" value="${u.date_echeance || ''}" onchange="majAboAdmin('${u.id}', {date_echeance: this.value || null})" style="padding:5px;font-size:.85rem"></td>
+            <td>${u.invite_email ? esc(u.invite_email) : '—'}</td>
           </tr>`).join('')}
       </table>`;
   }
+}
 }
 
 async function sauverConfigAdmin(){
@@ -2963,9 +3024,10 @@ async function supprimerFicheAdmin(id){
   await chargerFichesSupabase();
 }
 
-async function changerRoleUser(id, role){
-  const { error } = await sb.from('profiles').update({ role }).eq('id', id);
-  if (error) alert('Erreur : ' + error.message);
+async function majAboAdmin(id, champs){
+  const { error } = await sb.from('profiles').update(champs).eq('id', id);
+  if (error) return alert('Erreur : ' + error.message);
+  chargerDonneesAdmin();
 }
 
 async function changerMdpAdmin(){
@@ -2990,6 +3052,16 @@ async function chargerProfilAssmat(){
   g('prof-upgrade').style.display = (roleActuel === 'gratuit') ? 'block' : 'none';
   g('prof-partage-card').style.display = (roleActuel === 'abonnee' || roleActuel === 'admin') ? 'block' : 'none';
   if (g('prof-invite-email')) g('prof-invite-email').value = inviteEmailActuel;
+  const echTxt = echeanceActuelle ? new Date(echeanceActuelle).toLocaleDateString('fr-FR') : 'fin de la période en cours';
+  if (roleActuel === 'abonnee') {
+    const formTxt = formuleActuelle === 'annuel' ? 'Annuel (79 €/an)' : (formuleActuelle === 'mensuel' ? 'Mensuel (8,90 €/mois)' : 'Abonnement actif');
+    const statTxt = statutAboActuel === 'resiliation_programmee' ? `Résiliation programmée (accès ouvert jusqu'au ${echTxt})` : `Actif · Prochaine échéance : ${echTxt}`;
+    g('prof-abo-details').textContent = `${formTxt} — ${statTxt}`;
+    g('prof-resilier-box').style.display = (statutAboActuel !== 'resiliation_programmee') ? 'block' : 'none';
+  } else {
+    g('prof-abo-details').textContent = '';
+    g('prof-resilier-box').style.display = 'none';
+  }
 
   const { data } = await sb.from('profil_assmat').select('donnees').eq('id', utilisateurActuel.id).single();
   profilAssmat = (data && data.donnees) ? data.donnees : {};
@@ -3005,6 +3077,25 @@ async function sauverInviteProfil(){
   inviteEmailActuel = email;
   g('prof-invite-ok').textContent = email ? '✔️ Accès partagé activé pour ' + email : '✔️ Accès partagé retiré.';
   setTimeout(() => g('prof-invite-ok').textContent = '', 3500);
+}
+
+async function resilierMonAbonnement(){
+  if (!confirm("Confirmez-vous l'arrêt du renouvellement automatique de votre abonnement ? Vous garderez l'accès jusqu'à la fin de la période déjà réglée.")) return;
+  const { error } = await sb.rpc('resilier_mon_abonnement');
+  if (error) return alert('Erreur : ' + error.message);
+
+  statutAboActuel = 'resiliation_programmee';
+  const echTxt = echeanceActuelle ? new Date(echeanceActuelle).toLocaleDateString('fr-FR') : 'fin de période en cours';
+  const formTxt = formuleActuelle === 'annuel' ? 'Annuel (79 €/an)' : 'Mensuel (8,90 €/mois)';
+
+  fetch(URL_AVIS, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ type: 'resiliation', email: utilisateurActuel.email, formule: formTxt, echeance: echTxt })
+  }).catch(() => {});
+
+  chargerProfilAssmat();
+  alert(`Votre demande de résiliation est bien prise en compte. Votre accès reste ouvert jusqu'au ${echTxt}.`);
 }
 
 async function sauverProfilAssmat(){
@@ -3045,6 +3136,24 @@ function envoyerContact(){
   const emailAdmin = 'lancelle.danielle@neuf.fr';
   window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[Assmat +] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
+
+/* ========== INVITATION AVIS AVANT DE QUITTER LE SITE ========== */
+let interactionFaite = false;
+document.addEventListener('click', e => {
+  if (e.target.closest('button, .tab, .btn')) interactionFaite = true;
+});
+
+function ouvrirExitAvis(){
+  if (sessionStorage.getItem('exitAvisVu') || location.hash === '#avis') return;
+  sessionStorage.setItem('exitAvisVu', '1');
+  g('modal-exit-avis').classList.add('show');
+}
+function fermerExitAvis(){ g('modal-exit-avis').classList.remove('show'); }
+
+document.addEventListener('mouseleave', e => {
+  if (e.clientY <= 5 && interactionFaite) ouvrirExitAvis();
+});
+setTimeout(() => { if (interactionFaite && window.innerWidth <= 768) ouvrirExitAvis(); }, 90000);
 
 </script>
 </body>

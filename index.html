@@ -353,6 +353,11 @@
   .rappels-box ul{margin:6px 0 0 20px}
   .rappels-box li{margin-bottom:5px;color:var(--text)}
   
+  body:not(.premium) .fiche-payante .only-premium{display:none}
+  body.premium .fiche-payante .only-gratuit{display:none}
+  
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  
   </style>
 
 </head>
@@ -510,6 +515,19 @@
         </ul>
       </div>
     </div>
+	
+	<h2 style="margin-top:54px">Pourquoi choisir AssMat'Up &amp; Clair plutôt qu'une plateforme classique ?</h2>
+    <p class="subtitle">Reprenez la maîtrise de vos contrats, de vos calculs et de votre quotidien — en toute clarté.</p>
+    <div class="admin-card" style="max-width:920px;margin:auto">
+      <p style="margin-bottom:16px">Entre la Convention collective nationale du secteur des particuliers employeurs et de l'emploi à domicile (IDCC 3239), le Code du travail et les démarches administratives, gérer un accueil d'enfant ne devrait jamais ressembler à un parcours du combattant. Notre outil vous offre des repères fiables, lisibles et directement exploitables, que vous soyez assistante maternelle ou parent employeur.</p>
+      <ul style="margin-left:20px;display:flex;flex-direction:column;gap:12px">
+        <li><strong>Zéro frais cachés par contrat (1 abonnement = contrats illimités) :</strong> un tarif clair et unique, sans supplément à chaque nouvel accueil ni option payante cachée.</li>
+        <li><strong>Comprendre vos calculs plutôt que subir une « boîte noire » :</strong> chaque simulateur et chaque fiche explique <em>comment</em> le résultat est obtenu (mensualisation, congés payés, absences, régularisation, indemnités), avec des exemples chiffrés et les références juridiques associées.</li>
+        <li><strong>Des fiches claires et sourcées sur les sujets sensibles :</strong> jours fériés, fiscalité, multi-employeurs, avenants, ruptures : des synthèses structurées et accessibles, adossées aux textes officiels.</li>
+        <li><strong>Une approche pensée par une formatrice de terrain :</strong> chaque support a été conçu au plus près des réalités concrètes de l'accueil à domicile, avec un souci constant de pédagogie et de rigueur.</li>
+        <li><strong>Une liberté totale, sans engagement piégeux :</strong> formule mensuelle sans engagement ou formule annuelle « Tranquillité » à 79 € / an avec webinaires collectifs tous les deux mois.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -528,8 +546,8 @@
 	
 	<div class="tabs">
       <button class="tab active" data-tab="mensu">Mensualisation</button>
-      <button class="tab" data-tab="absence">Absence à déduire</button>
-      <button class="tab" data-tab="hc">Heures compl. / majorées <span class="lock">🔒</span></button>
+      <button class="tab" data-tab="absence">Absence à déduire <span class="lock">🔒</span></button>
+      <button class="tab" data-tab="hc">Heures compl. / majorées</button>
       <button class="tab" data-tab="cp">Congés payés <span class="lock">🔒</span></button>
       <button class="tab" data-tab="regul">Régularisation <span class="lock">🔒</span></button>
     </div>
@@ -564,8 +582,14 @@
       <div class="result" id="r-mensu"></div>
     </div>
 
-        <!-- 2. ABSENCE -->
+    <!-- 2. ABSENCE -->
     <div class="panel" id="absence">
+      <div class="locked-overlay">
+        <div style="font-size:2.5rem">🔒</div>
+        <h4>Simulateur réservé aux abonnées</h4>
+        <p>Calculez facilement la retenue sur salaire selon la méthode de la Cour de cassation (art. 111 CCN).</p>
+        <a href="#tarifs" class="btn">Débloquer</a>
+      </div>
       <h3>🤒 Absence à déduire</h3>
       <p class="desc">Calcule la retenue sur salaire pour une absence non rémunérée (ex : maladie de l'enfant justifiée par certificat médical, absence de l'assistante maternelle…). Méthode de la convention collective : salaire mensualisé × heures d'absence ÷ heures qui auraient dû être réellement travaillées dans le mois.</p>
       <div class="grid">
@@ -590,12 +614,6 @@
 
     <!-- 3. HEURES COMPLÉMENTAIRES / MAJORÉES -->
     <div class="panel" id="hc">
-      <div class="locked-overlay">
-        <div style="font-size:2.5rem">🔒</div>
-        <h4>Simulateur réservé aux abonnées</h4>
-        <p>Calculez les heures complémentaires et majorées, ainsi que l'estimation de l'exonération de cotisations salariales.</p>
-        <a href="#tarifs" class="btn">Débloquer</a>
-      </div>
       <h3>⏰ Heures complémentaires et majorées</h3>
       <p class="desc">Les heures au-delà du contrat et jusqu'à 45 h par semaine sont des heures <strong>complémentaires</strong>, payées au taux normal. Au-delà de 45 h, ce sont des heures <strong>majorées</strong>, au taux de majoration prévu au contrat.</p>
       <div class="grid">
@@ -1169,6 +1187,10 @@
       <p>Oui. L'abonnement mensuel est sans engagement. L'abonnement annuel reste actif jusqu'à la fin de la période payée.</p></details>
     <details><summary>Mes données sont-elles protégées ?</summary>
       <p>Oui. Les données sont hébergées en Europe et traitées conformément au RGPD. Elles ne sont jamais revendues.</p></details>
+	<details>
+      <summary>Puis-je vous soumettre ma situation personnelle ou un désaccord avec mon employeur / mon assistant maternel ?</summary>
+      <p>Vous pouvez tout à fait poser vos questions via le formulaire de contact ou l'espace d'échange pour mieux comprendre une règle de la convention collective (IDCC 3239), un mécanisme de calcul ou une démarche administrative. En revanche, mon rôle est celui d'une <strong>formatrice</strong> et non d'un avocat ou d'un juriste : j'explique les principes généraux applicables, j'illustre la règle à travers un exemple type et je vous oriente vers les textes de référence ou les organismes compétents (Pajemploi, France Travail, DREETS, RPE, professionnels du droit). Je n'effectue pas de calcul personnalisé du dû à votre place en cas de litige et je ne tranche pas un différend entre un parent employeur et un assistant maternel. Toute question portant sur un cas concret est traitée sous l'angle d'un <strong>cas d'école général</strong> afin de vous éclairer en toute neutralité.</p>
+    </details>
   </div>
 </section>
 
@@ -1334,11 +1356,12 @@
     <div class="admin-card">
       <h3>1. Éditeur du site</h3>
       <p>Le site <strong>AssMat'Up &amp; Clair</strong> est édité par :<br>
-      <strong>[À compléter : Prénom et Nom de Danielle]</strong> — Entreprise individuelle (auto-entrepreneure)<br>
-      Adresse : [À compléter : Adresse postale]<br>
-      SIRET : [À compléter : Numéro SIRET]<br>
-      E-mail : [À compléter : adresse@email.fr]<br>
-      Directrice de la publication : [À compléter : Prénom et Nom]</p>
+      <strong>Danielle LANCELLE</strong> — Entreprise individuelle (auto-entrepreneure)<br>
+      Activité (APE) : 8559B – Autres enseignements<br>
+      SIREN : 911 287 977 · SIRET : 911 287 977 00019<br>
+      Adresse : 12 chemin de la montagne, 66740 Laroque-des-Albères<br>
+      E-mail : [lancelle.danielle@neuf.fr]<br>
+      Directrice de la publication : Danielle Lancelle</p>
 
       <h3 style="margin-top:22px">2. Hébergement et données</h3>
       <p><strong>Hébergement des pages web :</strong> GitHub Pages (GitHub, Inc. / Microsoft) — 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis.<br>
@@ -1356,7 +1379,7 @@
 <!-- ========== CGV ========== -->
 <section id="cgv" data-page="cgv">
   <div class="container" style="max-width:850px">
-    <h2>Conditions Générales de Vente (CGV)</h2>
+    <h2>Conditions Générales d'Utilisation et de Vente (CGU / CGV)</h2>
     <p class="subtitle">Applicables aux offres d'abonnement AssMat'Up &amp; Clair</p>
     <div class="admin-card">
       <h3>1. Objet</h3>
@@ -1376,11 +1399,18 @@
       <h3 style="margin-top:20px">4. Droit de rétractation</h3>
       <p>Conformément à l'article L. 221-28 du Code de la consommation, l'accès immédiat à un contenu numérique pleinement exécuté avant la fin du délai légal de 14 jours implique le renoncement exprès au droit de rétractation lors de la validation de la commande.</p>
 
-      <h3 style="margin-top:20px">5. Résiliation</h3>
-      <p>L'abonnée peut résilier son abonnement à tout moment depuis son espace ou sur simple demande par e-mail avant la date d'échéance. L'accès reste actif jusqu'à la fin de la période déjà payée, sans remboursement au prorata.</p>
+      <h3 style="margin-top:20px">Article 5 — Durée et résiliation de l'abonnement</h3>
+      <p>L'abonnement est souscrit pour la durée choisie lors de la commande (mensuelle sans engagement ou annuelle) et se renouvelle selon les modalités indiquées lors de la souscription.</p>
+      <p style="margin-top:8px">L'abonné peut résilier son abonnement à tout moment depuis son espace personnel (ou via le lien / l'adresse de contact dédiée), <strong>au plus tard 48 heures avant la date de renouvellement prévue</strong>. Toute résiliation prend effet à l'issue de la période d'abonnement en cours : l'abonné conserve l'accès aux contenus jusqu'à la fin de cette période, et les sommes correspondant à la période déjà entamée restent acquises (sauf exercice régulier du droit de rétractation lorsque celui-ci s'applique).</p>
 
-      <h3 style="margin-top:20px">6. Médiation et droit applicable</h3>
-      <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité (contact : [À compléter : adresse@email.fr]).</p>
+      <h3 style="margin-top:20px">Article 6 — Nature pédagogique du service, périmètre des échanges et limitation de responsabilité</h3>
+      <p>Les contenus, fiches pédagogiques, simulateurs, modèles de documents et réponses apportées sur le site — y compris dans la Foire Aux Questions (FAQ), l'espace d'échanges, le formulaire de contact ou les webinaires collectifs — sont fournis à titre <strong>strictement informatif, documentaire et pédagogique</strong>. Ils ne constituent ni une consultation juridique personnalisée, ni la rédaction d'un acte juridique par un professionnel du droit (avocat, notaire ou juriste).</p>
+      <p style="margin-top:8px"><strong>Ce que l'éditeur propose :</strong> expliquer de manière générale les règles applicables (Code du travail, CASF, CCN IDCC 3239), illustrer les mécanismes administratifs et contractuels à l'aide d'exemples types ou de cas d'école, orienter vers les textes officiels et les organismes compétents (Pajemploi, France Travail, DREETS, Conseil départemental, Relais Petite Enfance, professionnels du droit), et animer des webinaires collectifs thématiques d'ordre général.</p>
+      <p style="margin-top:8px"><strong>Ce que l'éditeur ne réalise pas :</strong> l'éditeur n'effectue aucun calcul de sommes dues, de régularisation ou de solde à la place des parties en cas de désaccord ou de litige, ne valide ni n'invalide un contrat ou un décompte personnel, et ne tranche aucun différend entre un particulier employeur et un assistant maternel.</p>
+      <p style="margin-top:8px"><strong>Limitation de responsabilité :</strong> l'utilisateur demeure seul responsable de l'exactitude des données saisies, du paramétrage des documents, de la vérification de l'adéquation des modèles à sa situation réelle avant toute signature, ainsi que de ses décisions et démarches. La responsabilité de l'éditeur ne saurait être engagée au titre des litiges survenant entre un particulier employeur et un assistant maternel, de l'exécution ou de la rupture de leur contrat, ni d'une saisie erronée ou d'une interprétation inadaptée par l'utilisateur, sous réserve des dispositions légales d'ordre public applicables.</p>
+	  
+      <h3 style="margin-top:20px">Article 7 — Médiation et droit applicable</h3>
+      <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité (contact : lancelle.danielle@neuf.fr).</p>
     </div>
   </div>
 </section>
@@ -1404,7 +1434,7 @@
       <p>Vos données ne sont <strong>jamais vendues ni cédées</strong> à des tiers à des fins publicitaires. Le site n'utilise aucun cookie publicitaire, uniquement le stockage technique nécessaire au maintien de votre connexion.</p>
 
       <h3 style="margin-top:20px">5. Vos droits</h3>
-      <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de votre compte. Pour exercer ce droit, écrivez à : <strong>[À compléter : adresse@email.fr]</strong>.</p>
+      <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de votre compte. Pour exercer ce droit, écrivez à : <strong>lancelle.danielle@neuf.fr</strong>.</p>
     </div>
   </div>
 </section>
@@ -1415,7 +1445,7 @@
     <h2>Contact</h2>
     <p class="subtitle">Une question sur l'outil, un abonnement ou une formation ?</p>
     <div class="admin-card">
-      <p style="margin-bottom:18px">Vous pouvez écrire directement à : <strong><a href="mailto:[À compléter : adresse@email.fr]">[À compléter : adresse@email.fr]</a></strong> ou utiliser le formulaire ci-dessous :</p>
+      <p style="margin-bottom:18px">Vous pouvez écrire directement à : <strong><a href="mailto:lancelle.danielle@neuf.fr">lancelle.danielle@neuf.fr</a></strong> ou utiliser le formulaire ci-dessous :</p>
       <div class="grid">
         <div><label for="ct-nom">Votre nom / prénom *</label><input type="text" id="ct-nom" placeholder="ex : Sophie Martin"></div>
         <div><label for="ct-sujet">Sujet</label><input type="text" id="ct-sujet" placeholder="ex : Question sur un simulateur"></div>
@@ -1425,6 +1455,9 @@
         <textarea id="ct-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:110px" placeholder="Écrivez votre message…"></textarea>
       </div>
       <button type="button" class="btn" style="margin-top:16px" onclick="envoyerContact()">✉️ Envoyer le message</button>
+	  <div class="encadre-info" style="margin-top:18px;background:#f8f7ff;border-left:4px solid var(--primary);padding:12px 16px;border-radius:6px;font-size:.88rem;color:var(--muted)">
+        <strong>Information importante :</strong> Cet espace est dédié à l'entraide et à l'information pédagogique générale autour du métier d'assistant maternel (IDCC 3239). Aucune consultation juridique personnalisée ni aucun calcul de régularisation ou de sommes dues sur dossier individuel ne sont réalisés. En cas de situation particulière ou de litige, merci de vous rapprocher des organismes compétents ou d'un professionnel du droit.
+      </div>
     </div>
   </div>
 </section>
@@ -1875,6 +1908,22 @@ async function genererHtmlContrat(c){
   return modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
 }
 
+function blocAvertissementDoc(idPrefix, labelBtn, onclickAction){
+  return `
+    <div class="avert no-print" style="margin:12px 0;text-align:left">
+      <strong>⚠️ À lire avant téléchargement — Vérification indispensable avant signature</strong><br>
+      <span style="font-size:.88rem">Ce document est généré automatiquement à partir de vos saisies sur la base d'un modèle à caractère <strong>pédagogique et informatif</strong>. Il ne remplace pas le conseil d'un professionnel du droit ni une vérification adaptée à votre situation particulière au regard des textes en vigueur (Code du travail, CASF, convention collective IDCC 3239).<br>
+      Avant toute signature, vérifiez l'ensemble des informations renseignées (identité des parties, agrément, assurance, mensualisation, horaires, congés, indemnités, préavis) et adaptez-les à la réalité de votre accueil. L'éditeur décline toute responsabilité en cas d'erreur de saisie, d'inadaptation du document à votre situation ou de litige ultérieur entre les parties, dans les limites prévues par les CGU et la loi.</span>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;font-weight:700;font-size:.9rem">
+        <input type="checkbox" id="${idPrefix}-chk" style="width:auto;margin-top:3px" onchange="g('${idPrefix}-btn').disabled = !this.checked">
+        <span>J'ai pris connaissance de cet avertissement et je souhaite télécharger / imprimer le document.</span>
+      </label>
+      <div style="margin-top:10px">
+        <button type="button" class="btn btn-sm" id="${idPrefix}-btn" disabled onclick="${onclickAction}">${labelBtn}</button>
+      </div>
+    </div>`;
+}
+
 async function voirContrat(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
@@ -1886,11 +1935,11 @@ async function voirContrat(id){
     <div class="apercu-actions no-print">
       <strong>📄 Aperçu du contrat de travail</strong>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer tout le contrat</button>
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
       </div>
     </div>
+    ${blocAvertissementDoc('dl-contrat', '🖨️ Télécharger / Imprimer tout le contrat (PDF)', 'window.print()')}
     <div class="contrat-doc">${docHtml}</div>
   `;
   g('apercu-contrat').classList.add('show');
@@ -1920,10 +1969,10 @@ function imprimerAnnexe7(id){
     <div class="apercu-actions no-print">
       <strong>📅 Préparer le relevé mensuel (Annexe 7)</strong>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
         <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
       </div>
     </div>
+    ${blocAvertissementDoc('dl-a7', '🖨️ Télécharger / Imprimer le relevé mensuel (PDF)', 'window.print()')}
 
     <div class="form-contrat show no-print" id="form-a7" data-id="${c.id}">
       <h4 style="margin-bottom:12px">1. Relevé des semaines du mois pour ${esc(c.prenom)}</h4>
@@ -2500,9 +2549,6 @@ afficherAvis();
 window.addEventListener('hashchange', naviguer);
 naviguer();
 
-window.addEventListener('hashchange', naviguer);
-naviguer();
-
 /* ========== CONNEXION SUPABASE & ADMINISTRATION ========== */
 const SUPABASE_URL = 'https://vtoqnuweuldqgbpjaqbm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3FudXdldWxkcWdicGphcWJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTIwMDUsImV4cCI6MjExMjM4ODAwNX0.L71twXfvXYRDT5x3aCeRqBAg06UJxijfgP6Vqdav0yQ';
@@ -2645,26 +2691,35 @@ async function chargerFichesSupabase(){
   fichesDb = data || [];
   const zone = g('fiches-db-grid');
   if (!zone) return;
-  zone.innerHTML = fichesDb.map(f => `
-    <div class="fiche-card">
+  zone.innerHTML = fichesDb.map(f => {
+    const cls = f.gratuit ? '' : 'fiche-payante';
+    const badgeGratuit = f.gratuit ? '<span class="fiche-tag" style="background:#e8f8f5;color:#00896b;margin-left:6px">Gratuit</span>' : '';
+    const btnOuvrir = f.type === 'pdf'
+      ? `<a href="${esc(f.pdf_url)}" target="_blank" class="btn btn-sm only-premium">📄 Ouvrir la fiche (PDF)</a>`
+      : `<button type="button" class="btn btn-sm only-premium" onclick="ouvrirFicheDb('${esc(f.id)}')">📄 Ouvrir la fiche</button>`;
+    const btnLock = f.gratuit ? '' : `<a href="#tarifs" class="btn btn-sm btn-outline only-gratuit">🔒 Réservé aux abonnées</a>`;
+
+    return `
+    <div class="fiche-card ${cls}">
       <div>
-        ${f.categorie ? `<span class="fiche-tag">${esc(f.categorie)}</span>` : ''}
+        ${f.categorie ? `<span class="fiche-tag">${esc(f.categorie)}</span>` : ''}${badgeGratuit}
         <h4>${esc(f.titre)}</h4>
         <p>${esc(f.description || '')}</p>
       </div>
       <div class="fiche-actions">
-        ${f.type === 'pdf'
-          ? `<a href="${esc(f.pdf_url)}" target="_blank" class="btn btn-sm">📄 Ouvrir la fiche (PDF)</a>`
-          : `<button type="button" class="btn btn-sm" onclick="ouvrirFicheDb('${esc(f.id)}')">📄 Ouvrir la fiche</button>`}
+        ${btnOuvrir}${btnLock}
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
   if (roleActuel === 'admin') afficherFichesAdmin();
 }
 
 function ouvrirFicheDb(id){
   const f = fichesDb.find(x => x.id === id);
   if (!f) return;
+  if (!f.gratuit && !document.body.classList.contains('premium')) {
+    return allerA('tarifs');
+  }
   g('modal-fiche-titre').textContent = f.titre;
   g('modal-fiche-contenu').innerHTML = f.contenu_html || '';
   g('modal-fiche').classList.add('show');
@@ -2745,6 +2800,7 @@ function viderFormFicheAdmin(){
   g('adm-f-editor').innerHTML = '';
   g('adm-f-ordre').value = fichesDb.length + 1;
   g('adm-f-type').value = 'html';
+  g('adm-f-gratuit').checked = false;
   majTypeFicheAdmin();
 }
 function afficherFichesAdmin(){
@@ -2778,6 +2834,7 @@ function editerFicheAdmin(id){
   g('adm-f-pdf-actuel').innerHTML = f.pdf_url ? `Fichier actuel : <a href="${esc(f.pdf_url)}" target="_blank">📄 Voir le PDF</a>` : '';
   majTypeFicheAdmin();
   g('adm-f-titre').scrollIntoView({behavior:'smooth', block:'center'});
+  g('adm-f-gratuit').checked = !!f.gratuit;
 }
 async function sauverFicheAdmin(){
   const id = g('adm-f-id').value || ('f_' + Date.now());
@@ -2799,6 +2856,7 @@ async function sauverFicheAdmin(){
     categorie: g('adm-f-cat').value.trim(),
     description: g('adm-f-desc').value.trim(),
     ordre: parseInt(g('adm-f-ordre').value) || 0,
+	gratuit: g('adm-f-gratuit').checked,
     type,
     contenu_html: type === 'html' ? g('adm-f-editor').innerHTML : null,
     pdf_url: type === 'pdf' ? pdf_url : null
@@ -2882,7 +2940,7 @@ function envoyerContact(){
   const sujet = g('ct-sujet').value.trim() || "Demande d'information";
   const msg = g('ct-msg').value.trim();
   if (!nom || !msg) return alert('Merci de renseigner votre nom et votre message.');
-  const emailAdmin = 'VOTRE_EMAIL_ICI@exemple.fr';
+  const emailAdmin = 'lancelle.danielle@neuf.fr';
   window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[AssMat\'Up & Clair] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
 

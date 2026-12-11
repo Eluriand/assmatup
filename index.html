@@ -370,7 +370,7 @@
   <div class="modal-box">
     <button class="modal-close" onclick="fermerAuth()">✖</button>
     <h3 id="auth-titre" style="margin-bottom:6px;color:var(--primary)">Connexion</h3>
-    <p id="auth-sous" style="color:var(--muted);font-size:.9rem;margin-bottom:18px">Accédez à votre espace AssMat'Up &amp; Clair.</p>
+    <p id="auth-sous" style="color:var(--muted);font-size:.9rem;margin-bottom:18px">Accédez à votre espace Assmat +.</p>
     <div style="margin-bottom:12px">
       <label for="auth-email">Adresse e-mail</label>
       <input type="email" id="auth-email" placeholder="exemple@mail.fr">
@@ -416,6 +416,7 @@
         <li><a href="#accueil">Accueil</a></li>
         <li><a href="#simulateurs">Simulateurs</a></li>
         <li><a href="#contrats">Mes contrats</a></li>
+		<li><a href="#parents">Parents employeurs</a></li>
         <li><a href="#fiches">Fiches</a></li>
         <li><a href="#fonctionnalites">Fonctionnalités</a></li>
         <li><a href="#tarifs">Tarifs</a></li>
@@ -495,7 +496,7 @@
       </a>
     </div>
 
-    <h2>À qui s'adresse AssMat'Up &amp; Clair ?</h2>
+    <h2>À qui s'adresse Assmat + ?</h2>
     <p class="subtitle">Pour une relation sereine et transparente dès le premier jour</p>
     <div class="duo-grid">
       <div class="duo-card">
@@ -513,10 +514,11 @@
           <li>Préparer la déclaration Pajemploi chaque mois grâce au relevé Annexe 7.</li>
           <li>Démarrer l'accueil sur des bases claires avec un contrat complet.</li>
         </ul>
+		<a href="#parents" class="btn btn-sm btn-outline" style="margin-top:14px">Découvrir l'espace Parents employeurs</a>
       </div>
     </div>
 	
-	<h2 style="margin-top:54px">Pourquoi choisir AssMat'Up &amp; Clair plutôt qu'une plateforme classique ?</h2>
+	<h2 style="margin-top:54px">Pourquoi choisir Assmat + plutôt qu'une plateforme classique ?</h2>
     <p class="subtitle">Reprenez la maîtrise de vos contrats, de vos calculs et de votre quotidien — en toute clarté.</p>
     <div class="admin-card" style="max-width:920px;margin:auto">
       <p style="margin-bottom:16px">Entre la Convention collective nationale du secteur des particuliers employeurs et de l'emploi à domicile (IDCC 3239), le Code du travail et les démarches administratives, gérer un accueil d'enfant ne devrait jamais ressembler à un parcours du combattant. Notre outil vous offre des repères fiables, lisibles et directement exploitables, que vous soyez assistante maternelle ou parent employeur.</p>
@@ -998,6 +1000,33 @@
   </div>
 </section>
 
+<!-- ========== PARENTS EMPLOYEURS ========== -->
+<section id="parents" data-page="parents">
+  <div class="container" style="max-width:900px">
+    <h2>Parents employeurs : prenez votre rôle en main, sans vous noyer dans les calculs</h2>
+    <p class="subtitle">Des repères fiables et des documents structurés pour avancer sereinement avec votre assistante maternelle</p>
+
+    <div class="admin-card">
+      <p style="margin-bottom:16px">Devenir particulier employeur d'une assistante maternelle agréée, c'est un rôle à part entière — avec ses règles propres (Convention collective nationale IDCC 3239, Code du travail, déclarations Pajemploi), souvent peu familières quand on n'est pas juriste ou gestionnaire de paie.</p>
+      <p style="margin-bottom:16px"><strong>Assmat +</strong> vous aide à comprendre les mécanismes clés et à sécuriser vos démarches pas à pas :</p>
+      <ul style="margin-left:20px;display:flex;flex-direction:column;gap:12px">
+        <li><strong>Comprendre les bases simplement :</strong> mensualisation (année complète ou incomplète), heures complémentaires ou majorées, jours fériés, congés payés, indemnités d'entretien et de repas.</li>
+        <li><strong>Anticiper les situations du quotidien :</strong> absences de l'enfant, avenants, régularisation ou rupture de contrat, expliquées avec des exemples concrets et des simulateurs lisibles.</li>
+        <li><strong>Avancer sur un terrain d'entente :</strong> disposer de repères communs et de documents structurés pour échanger sereinement avec l'assistante maternelle.</li>
+      </ul>
+
+      <div class="encadre-info" style="margin-top:22px;background:#f8f7ff;border-left:4px solid var(--primary);padding:12px 16px;border-radius:6px;font-size:.9rem;color:var(--muted)">
+        <em><strong>Rappel pédagogique :</strong> Assmat + propose des outils d'aide à la compréhension et à la rédaction à titre strictement informatif et pédagogique ; la plateforme ne remplace pas un conseil juridique personnalisé ni le calcul d'un litige individuel.</em>
+      </div>
+
+      <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+        <a href="#simulateurs" class="btn">🧮 Accéder aux simulateurs</a>
+        <a href="#tarifs" class="btn btn-outline">💎 Voir l'abonnement individuel ou partagé</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ========== FONCTIONNALITÉS ========== -->
 <section id="fonctionnalites" style="background:#fff" data-page="fonctionnalites">
   <div class="container">
@@ -1017,55 +1046,72 @@
 <!-- ========== TARIFS ========== -->
 <section id="tarifs" data-page="tarifs">
   <div class="container">
-    <h2>Des offres simples</h2>
-    <p class="subtitle">Commencez gratuitement, passez à l'abonnement quand vous en avez besoin</p>
+    <h2>Des offres simples et transparentes</h2>
+    <p class="subtitle">1 abonnement = contrats illimités, sans frais cachés par enfant accueilli</p>
+
+    <div class="encadre-info" style="max-width:820px;margin:0 auto 28px;background:#fff;border-left:4px solid var(--primary);padding:14px 18px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.04);font-size:.95rem">
+      🤝 <strong>Abonnement individuel ou partagé :</strong> Un abonnement peut être souscrit par l'assistante maternelle, par le particulier employeur seul, ou <strong>partagé entre les deux</strong> afin de travailler sur les mêmes repères et documents, sans surcoût par contrat.
+      <div style="margin-top:8px"><a href="#parents" style="font-weight:600">→ En savoir plus sur l'espace Parents employeurs</a></div>
+    </div>
+
     <div class="pricing">
       <div class="plan">
-        <h3>Découverte</h3>
+        <h3>Offre Découverte</h3>
         <div class="price">0 €</div>
         <ul>
-          <li>✅ Mensualisation</li>
-          <li>✅ Absence à déduire</li>
-          <li class="no">Heures complémentaires</li>
-          <li class="no">Congés payés</li>
-          <li class="no">Régularisation</li>
-          <li class="no">Sauvegarde et historique</li>
+          <li>✅ Mensualisation de base</li>
+          <li>✅ Heures complémentaires</li>
+          <li>✅ FAQ &amp; repères réglementaires</li>
+          <li>✅ Aperçu de 3 fiches pédagogiques</li>
+          <li class="no">Simulateurs avancés (CP, absences, régul.)</li>
+          <li class="no">Contrats illimités &amp; Relevé mensuel</li>
+          <li class="no">Toutes les fiches &amp; Export PDF</li>
+          <li class="no">Webinaires collectifs</li>
         </ul>
-        <a href="#simulateurs" class="btn btn-outline">Commencer</a>
+        <a href="#simulateurs" class="btn btn-outline">Commencer gratuitement</a>
       </div>
+
       <div class="plan featured">
-        <div class="tag">Le plus choisi</div>
-        <h3>Annuel</h3>
-        <div class="price">39 € <small>/ an</small></div>
-        <p style="color:var(--ok);font-weight:600">Soit 2 mois offerts</p>
+        <div class="tag">Tranquillité · Tout inclus</div>
+        <h3>Abonnement Annuel</h3>
+        <div class="price">79 € <small>/ an</small></div>
+        <p style="color:var(--ok);font-weight:600">Soit 6,58 € / mois · Économisez 27,80 €</p>
         <ul>
-          <li>✅ Tous les simulateurs</li>
-          <li>✅ Suivi par enfant et par contrat</li>
-          <li>✅ Historique des calculs</li>
-          <li>✅ Export PDF</li>
-          <li>✅ Mises à jour (SMIC, convention)</li>
+          <li>✅ Contrats &amp; documents illimités</li>
+          <li>✅ Tous les simulateurs (CP, absences, régul.…)</li>
+          <li>✅ Toutes les fiches pédagogiques</li>
+          <li>✅ Générateur de contrat &amp; Relevé mensuel</li>
+          <li>✅ Export PDF &amp; Rappels automatiques</li>
+          <li>✅ Accès partagé Parent / Assmat inclus</li>
+          <li>✅ <strong>Webinaires collectifs en visio (tous les 2 mois)</strong></li>
         </ul>
-        <button class="btn" onclick="activerDemo()">S'abonner</button>
+        <button type="button" class="btn btn-abo" disabled onclick="souscrire('annuel')">S'abonner (79 € / an)</button>
       </div>
+
       <div class="plan">
-        <h3>Mensuel</h3>
-        <div class="price">3,99 € <small>/ mois</small></div>
+        <h3>Abonnement Mensuel</h3>
+        <div class="price">8,90 € <small>/ mois</small></div>
+        <p style="color:var(--muted);font-size:.9rem">Sans engagement</p>
         <ul>
-          <li>✅ Tous les simulateurs</li>
-          <li>✅ Suivi par enfant et par contrat</li>
-          <li>✅ Historique des calculs</li>
-          <li>✅ Export PDF</li>
-          <li>✅ Sans engagement</li>
+          <li>✅ Contrats &amp; documents illimités</li>
+          <li>✅ Tous les simulateurs (CP, absences, régul.…)</li>
+          <li>✅ Toutes les fiches pédagogiques</li>
+          <li>✅ Générateur de contrat &amp; Relevé mensuel</li>
+          <li>✅ Export PDF &amp; Rappels automatiques</li>
+          <li>✅ Accès partagé Parent / Assmat inclus</li>
+          <li class="no">Webinaires collectifs (réservés à l'annuel)</li>
         </ul>
-        <button class="btn btn-outline" onclick="activerDemo()">S'abonner</button>
+        <button type="button" class="btn btn-outline btn-abo" disabled onclick="souscrire('mensuel')">S'abonner (8,90 € / mois)</button>
       </div>
     </div>
-    <p style="text-align:center;margin-top:30px;color:var(--muted);font-size:.9rem">
-      🧪 <em>Version de démonstration : les boutons « S'abonner » débloquent les simulateurs, sans paiement.</em>
-    </p>
-	<p style="text-align:center;margin-top:10px">
-      <button class="btn btn-outline" onclick="reinitialiserDemo()">🔄 Réinitialiser la démo (remettre les verrous)</button>
-    </p>
+
+    <!-- Case CGU / CGV obligatoire (non pré-cochée) -->
+    <div style="max-width:680px;margin:28px auto 0;background:#fff;padding:16px 20px;border-radius:var(--radius);border:2px solid #e0dcff;text-align:center">
+      <label style="display:inline-flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:600;font-size:.95rem;text-align:left;margin:0">
+        <input type="checkbox" id="chk-cgv" style="width:auto;margin-top:4px" onchange="document.querySelectorAll('.btn-abo').forEach(b => b.disabled = !this.checked)">
+        <span>J'ai lu et j'accepte les <a href="#cgv" style="text-decoration:underline">Conditions Générales d'Utilisation et de Vente (CGU / CGV)</a> avant de souscrire un abonnement.</span>
+      </label>
+    </div>
   </div>
 </section>
 
@@ -1079,7 +1125,7 @@
     <div class="bio-card">
       <div class="bio-avatar"><img src="photo1.jpg" alt="Danielle, formatrice et assistante maternelle"></div>
       <div class="bio-texte">
-        <h3>Danielle — Fondatrice d'AssMat'Up &amp; Clair</h3>
+        <h3>Danielle — Fondatrice d'Assmat +</h3>
         <p><strong>Assistante maternelle agréée à domicile (23 ans d'expérience)</strong> et formatrice auto-entrepreneure depuis 2019, j'anime la formation initiale (notamment à l'IRTS de Perpignan sur 9 heures pour les futures assistantes maternelles, à raison de sept sessions par an — janvier, mars, avril, juin, septembre, novembre et décembre) ainsi que la formation continue auprès d'organismes labellisés <strong>IPERIA</strong> : environ trois formations par an en présentiel (IRTS de Perpignan, IRTS de Montpellier, dont une session programmée dans le cadre d'IPERIA entre janvier et avril 2027) et environ quatre formations par an en distanciel pour des organismes basés à Paris (dont Planète Enfance).</p>
         <p><strong>Interventions en Relais Petite Enfance (RPE) :</strong> j'interviens également à la demande des RPE. Rattachée en tant qu'assistante maternelle au RPE d'Argelès, j'y ai animé une première formation « droits et devoirs » consacrée aux congés payés ; grâce au bouche-à-oreille, plusieurs autres RPE des Pyrénées-Orientales (66) — notamment Saint-Cyprien et Cabestany — ont ensuite fait appel à mes services pour des formations à la carte.</p>
         <p>Connaissant parfaitement les réalités du terrain et le <strong>cadre juridique applicable</strong> dans le détail, je m'attarde sur ce qui pose le plus de difficultés au quotidien, avec des supports validés par les responsables de formation. Fortes de cette collaboration, ces structures m'ont également fait confiance depuis environ deux ans pour élargir mes domaines d'intervention au module dédié à la <strong>préparation de l'entretien de renouvellement d'agrément</strong> et à la <strong>construction du projet d'accueil</strong>.</p>
@@ -1207,6 +1253,22 @@
       <p style="margin-top:6px"><strong>Statut :</strong> <span id="prof-statut" class="fiche-tag">Gratuit</span></p>
       <div id="prof-upgrade" style="margin-top:14px">
         <a href="#tarifs" class="btn btn-sm">💎 Passer à l'offre Abonnée</a>
+      </div>
+    </div>
+	
+	<!-- Accès partagé (Abonnée / Admin uniquement) -->
+    <div class="admin-card" id="prof-partage-card" style="display:none">
+      <h3>🤝 Accès partagé (Parent employeur / Assistante maternelle)</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:12px">Invitez gratuitement un second compte (parent employeur ou assistante maternelle) à profiter de votre abonnement.</p>
+      <div class="grid">
+        <div>
+          <label for="prof-invite-email">E-mail de la personne invitée</label>
+          <input type="email" id="prof-invite-email" placeholder="ex : parent@mail.fr (laisser vide pour retirer)">
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="sauverInviteProfil()">💾 Enregistrer l'accès partagé</button>
+        <span id="prof-invite-ok" style="color:var(--ok);font-weight:600"></span>
       </div>
     </div>
 
@@ -1355,7 +1417,7 @@
     <p class="subtitle">Informations obligatoires (loi n° 2004-575 du 21 juin 2004)</p>
     <div class="admin-card">
       <h3>1. Éditeur du site</h3>
-      <p>Le site <strong>AssMat'Up &amp; Clair</strong> est édité par :<br>
+      <p>Le site <strong>Assmat +</strong> est édité par :<br>
       <strong>Danielle LANCELLE</strong> — Entreprise individuelle (auto-entrepreneure)<br>
       Activité (APE) : 8559B – Autres enseignements<br>
       SIREN : 911 287 977 · SIRET : 911 287 977 00019<br>
@@ -1380,17 +1442,17 @@
 <section id="cgv" data-page="cgv">
   <div class="container" style="max-width:850px">
     <h2>Conditions Générales d'Utilisation et de Vente (CGU / CGV)</h2>
-    <p class="subtitle">Applicables aux offres d'abonnement AssMat'Up &amp; Clair</p>
+    <p class="subtitle">Applicables aux offres d'abonnement Assmat +</p>
     <div class="admin-card">
       <h3>1. Objet</h3>
-      <p>Les présentes Conditions Générales de Vente régissent l'accès aux services payants du site <strong>AssMat'Up &amp; Clair</strong> (simulateurs avancés, espace « Mes contrats », génération de contrat et relevé mensuel, export PDF, rappels).</p>
+      <p>Les présentes Conditions Générales de Vente régissent l'accès aux services payants du site <strong>Assmat +</strong> (simulateurs avancés, espace « Mes contrats », génération de contrat et relevé mensuel, export PDF, rappels).</p>
 
-      <h3 style="margin-top:20px">2. Tarifs et modalités d'abonnement</h3>
+      <<h3 style="margin-top:20px">2. Tarifs et modalités d'abonnement</h3>
       <p>Les prix sont indiqués en euros TTC (TVA non applicable, art. 293 B du CGI) :</p>
       <ul style="margin:8px 0 12px 20px">
-        <li><strong>Offre Découverte :</strong> gratuite (accès aux simulateurs Mensualisation et Absence à déduire).</li>
-        <li><strong>Abonnement Mensuel :</strong> 3,99 € / mois, sans engagement, renouvelable tacitement chaque mois jusqu'à résiliation.</li>
-        <li><strong>Abonnement Annuel :</strong> 39,00 € / an, donnant accès à l'ensemble des fonctionnalités pendant 12 mois.</li>
+        <li><strong>Offre Découverte :</strong> gratuite (accès aux simulateurs Mensualisation et Heures complémentaires, à la FAQ et à un aperçu de fiches pédagogiques).</li>
+        <li><strong>Abonnement Mensuel :</strong> 8,90 € / mois, sans engagement, renouvelable tacitement chaque mois jusqu'à résiliation.</li>
+        <li><strong>Abonnement Annuel « Tranquillité » :</strong> 79,00 € / an (soit 6,58 € / mois), donnant accès à l'ensemble des fonctionnalités pendant 12 mois ainsi qu'aux webinaires collectifs tous les deux mois.</li>
       </ul>
 
       <h3 style="margin-top:20px">3. Paiement</h3>
@@ -1409,7 +1471,9 @@
       <p style="margin-top:8px"><strong>Ce que l'éditeur ne réalise pas :</strong> l'éditeur n'effectue aucun calcul de sommes dues, de régularisation ou de solde à la place des parties en cas de désaccord ou de litige, ne valide ni n'invalide un contrat ou un décompte personnel, et ne tranche aucun différend entre un particulier employeur et un assistant maternel.</p>
       <p style="margin-top:8px"><strong>Limitation de responsabilité :</strong> l'utilisateur demeure seul responsable de l'exactitude des données saisies, du paramétrage des documents, de la vérification de l'adéquation des modèles à sa situation réelle avant toute signature, ainsi que de ses décisions et démarches. La responsabilité de l'éditeur ne saurait être engagée au titre des litiges survenant entre un particulier employeur et un assistant maternel, de l'exécution ou de la rupture de leur contrat, ni d'une saisie erronée ou d'une interprétation inadaptée par l'utilisateur, sous réserve des dispositions légales d'ordre public applicables.</p>
 	  
-      <h3 style="margin-top:20px">Article 7 — Médiation et droit applicable</h3>
+      <p style="margin-top:8px"><strong>Abonnement souscrit par un particulier employeur ou partagé :</strong> lorsqu'un abonnement est souscrit par un particulier employeur ou partagé entre un particulier employeur et un assistant maternel, chacun demeure individuellement responsable de la vérification des données saisies et des termes du contrat avant signature. Le partage d'un accès ne vaut ni validation conjointe des calculs par l'éditeur ni arbitrage en cas de désaccord entre les parties.</p>
+	  
+	  <h3 style="margin-top:20px">Article 7 — Médiation et droit applicable</h3>
       <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité (contact : lancelle.danielle@neuf.fr).</p>
     </div>
   </div>
@@ -1467,7 +1531,7 @@
     <div class="disclaimer">
       ⚠️ <strong>Avertissement :</strong> les résultats fournis sont des simulations indicatives, établies à partir des informations saisies. Ils ne remplacent pas un conseil juridique personnalisé. Les montants légaux (SMIC, taux de cotisations…) évoluent régulièrement.
     </div>
-    <p>© 2025 AssMat'Up &amp; Clair – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
+    <p>© 2025 Assmat + – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
   </div>
 </footer>
 
@@ -2363,6 +2427,26 @@ function activerDemo(){
   allerA('simulateurs');
 }
 
+/* Liens de paiement Stripe (à coller une fois créés sur Stripe) */
+const STRIPE_LIEN_MENSUEL = ''; // ex : https://buy.stripe.com/...
+const STRIPE_LIEN_ANNUEL  = ''; // ex : https://buy.stripe.com/...
+
+function souscrire(offre){
+  if (!g('chk-cgv').checked) {
+    return alert("Merci de cocher la case d'acceptation des CGU / CGV.");
+  }
+  if (!utilisateurActuel) {
+    alert("Créez d'abord votre compte (ou connectez-vous) pour que votre abonnement soit rattaché à votre adresse e-mail.");
+    return ouvrirAuth();
+  }
+  const url = (offre === 'annuel') ? STRIPE_LIEN_ANNUEL : STRIPE_LIEN_MENSUEL;
+  if (!url) {
+    return alert("Le paiement en ligne Stripe est en cours d'activation. Contactez lancelle.danielle@neuf.fr pour activer votre accès.");
+  }
+  // On passe l'e-mail de la personne connectée à Stripe pour faciliter le suivi
+  window.location.href = url + '?prefilled_email=' + encodeURIComponent(utilisateurActuel.email);
+}
+
 /* Bouton "Réinitialiser la démo" */
 function reinitialiserDemo(){
   setMode('gratuit');
@@ -2559,12 +2643,13 @@ let roleActuel = 'gratuit';
 let authMode = 'login';
 let fichesDb = [];
 let profilAssmat = {};
+let inviteEmailActuel = '';
 const CHAMPS_PROFIL = ['assmat','agrement','dateAgrement','capacite','assuranceRC','assuranceAuto','adresseAssmat','cpAssmat','villeAssmat','telephoneAssmat','emailAssmat','typeLieu','lieuAccueil'];
 
 /* Appliquer les droits sur le site */
 function appliquerDroits(){
   const estAdmin = (roleActuel === 'admin');
-  const estAbonnee = (roleActuel === 'abonnee' || estAdmin);
+  const estAbonnee = (roleActuel === 'abonnee' || roleActuel === 'abonnee_partage' || estAdmin);
   document.body.classList.toggle('is-admin', estAdmin);
   document.body.classList.toggle('connectee', !!utilisateurActuel);
   if (utilisateurActuel) setMode(estAbonnee ? 'abonnee' : 'gratuit');
@@ -2583,17 +2668,18 @@ function appliquerDroits(){
 async function chargerSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user) {
-    utilisateurActuel = session.user;
-    const { data } = await sb.from('profiles').select('role').eq('id', session.user.id).single();
-    roleActuel = data ? data.role : 'gratuit';
-  } else {
-    utilisateurActuel = null;
-    roleActuel = 'gratuit';
+  utilisateurActuel = session.user;
+  const { data } = await sb.from('profiles').select('role, invite_email').eq('id', session.user.id).single();
+  roleActuel = data ? data.role : 'gratuit';
+  inviteEmailActuel = data ? (data.invite_email || '') : '';
+  if (roleActuel === 'gratuit') {
+    const { data: partage } = await sb.rpc('a_acces_partage');
+    if (partage) roleActuel = 'abonnee_partage';
   }
-  appliquerDroits();
-  if (utilisateurActuel) chargerProfilAssmat();
-else profilAssmat = {};
-  if (roleActuel === 'admin') chargerDonneesAdmin();
+} else {
+  utilisateurActuel = null;
+  roleActuel = 'gratuit';
+  inviteEmailActuel = '';
 }
 
 if (sb) sb.auth.onAuthStateChange((event) => {
@@ -2728,7 +2814,7 @@ function ouvrirFicheDb(id){
 function imprimerFicheModale(){
   g('print-simu').innerHTML = `
     <div class="entete-pdf">
-      <div><strong>AssMat'Up &amp; Clair</strong><div style="color:#636e72;font-size:.9rem">Fiche pédagogique – CCN IDCC 3239</div></div>
+      <div><strong>Assmat +</strong><div style="color:#636e72;font-size:.9rem">Fiche pédagogique – CCN IDCC 3239</div></div>
     </div>
     <h2 style="text-align:left;margin-bottom:14px">${esc(g('modal-fiche-titre').textContent)}</h2>
     <div>${g('modal-fiche-contenu').innerHTML}</div>
@@ -2894,15 +2980,26 @@ function basculerApercuGratuit(){
 
 async function chargerProfilAssmat(){
   g('prof-email').textContent = utilisateurActuel.email;
-  const labels = { admin: 'Administratrice', abonnee: 'Abonnée', gratuit: 'Compte gratuit (Découverte)' };
+  const labels = { admin: 'Administratrice', abonnee: 'Abonnée', abonnee_partage: 'Abonnée (accès partagé)', gratuit: 'Compte gratuit (Découverte)' };
   g('prof-statut').textContent = labels[roleActuel] || 'Compte gratuit';
   g('prof-upgrade').style.display = (roleActuel === 'gratuit') ? 'block' : 'none';
+  g('prof-partage-card').style.display = (roleActuel === 'abonnee' || roleActuel === 'admin') ? 'block' : 'none';
+  if (g('prof-invite-email')) g('prof-invite-email').value = inviteEmailActuel;
 
   const { data } = await sb.from('profil_assmat').select('donnees').eq('id', utilisateurActuel.id).single();
   profilAssmat = (data && data.donnees) ? data.donnees : {};
   CHAMPS_PROFIL.forEach(k => { if (g('p-' + k)) g('p-' + k).value = profilAssmat[k] || ''; });
   if (!profilAssmat.typeLieu) g('p-typeLieu').value = 'Au domicile du salarié';
   if (!profilAssmat.emailAssmat) g('p-emailAssmat').value = utilisateurActuel.email;
+}
+
+async function sauverInviteProfil(){
+  const email = g('prof-invite-email').value.trim().toLowerCase();
+  const { error } = await sb.rpc('definir_invite', { email_invite: email });
+  if (error) return alert('Erreur : ' + error.message);
+  inviteEmailActuel = email;
+  g('prof-invite-ok').textContent = email ? '✔️ Accès partagé activé pour ' + email : '✔️ Accès partagé retiré.';
+  setTimeout(() => g('prof-invite-ok').textContent = '', 3500);
 }
 
 async function sauverProfilAssmat(){

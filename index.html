@@ -1464,7 +1464,7 @@
       Activité (APE) : 8559B – Autres enseignements<br>
       SIREN : 911 287 977 · SIRET : 911 287 977 00019<br>
       Adresse : 12 chemin de la montagne, 66740 Laroque-des-Albères<br>
-      E-mail : lancelle.danielle@neuf.fr<br>
+      E-mail : fabrice.kaeder@yahoo.com<br>
       Directrice de la publication : Danielle Lancelle</p>
 
       <h3 style="margin-top:22px">2. Hébergement et données</h3>
@@ -1516,7 +1516,7 @@
       <p style="margin-top:8px"><strong>Abonnement souscrit par un particulier employeur ou partagé :</strong> lorsqu'un abonnement est souscrit par un particulier employeur ou partagé entre un particulier employeur et un assistant maternel, chacun demeure individuellement responsable de la vérification des données saisies et des termes du contrat avant signature. Le partage d'un accès ne vaut ni validation conjointe des calculs par l'éditeur ni arbitrage en cas de désaccord entre les parties.</p>
 	  
 	  <h3 style="margin-top:20px">Article 7 — Médiation et droit applicable</h3>
-      <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité (contact : lancelle.danielle@neuf.fr).</p>
+      <p>Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité (contact : fabrice.kaeder@yahoo.com).</p>
     </div>
   </div>
 </section>
@@ -1540,7 +1540,7 @@
       <p>Vos données ne sont <strong>jamais vendues ni cédées</strong> à des tiers à des fins publicitaires. Le site n'utilise aucun cookie publicitaire, uniquement le stockage technique nécessaire au maintien de votre connexion.</p>
 
       <h3 style="margin-top:20px">5. Vos droits</h3>
-      <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de votre compte. Pour exercer ce droit, écrivez à : <strong>lancelle.danielle@neuf.fr</strong>.</p>
+      <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de votre compte. Pour exercer ce droit, écrivez à : <strong>fabrice.kaeder@yahoo.com</strong>.</p>
     </div>
   </div>
 </section>
@@ -1551,7 +1551,7 @@
     <h2>Contact</h2>
     <p class="subtitle">Une question sur l'outil, un abonnement ou une formation ?</p>
     <div class="admin-card">
-      <p style="margin-bottom:18px">Vous pouvez écrire directement à : <strong><a href="mailto:lancelle.danielle@neuf.fr">lancelle.danielle@neuf.fr</a></strong> ou utiliser le formulaire ci-dessous :</p>
+      <p style="margin-bottom:18px">Vous pouvez écrire directement à : <strong><a href="mailto:fabrice.kaeder@yahoo.com">fabrice.kaeder@yahoo.com</a></strong> ou utiliser le formulaire ci-dessous :</p>
       <div class="grid">
         <div><label for="ct-nom">Votre nom / prénom *</label><input type="text" id="ct-nom" placeholder="ex : Sophie Martin"></div>
         <div><label for="ct-sujet">Sujet</label><input type="text" id="ct-sujet" placeholder="ex : Question sur un simulateur"></div>
@@ -2483,7 +2483,7 @@ function souscrire(offre){
   }
   const url = (offre === 'annuel') ? STRIPE_LIEN_ANNUEL : STRIPE_LIEN_MENSUEL;
   if (!url) {
-    return alert("Le paiement en ligne Stripe est en cours d'activation. Contactez lancelle.danielle@neuf.fr pour activer votre accès.");
+    return alert("Le paiement en ligne Stripe est en cours d'activation. Contactez fabrice.kaeder@yahoo.com pour activer votre accès.");
   }
   // On passe l'e-mail de la personne connectée à Stripe pour faciliter le suivi
   window.location.href = url + '?prefilled_email=' + encodeURIComponent(utilisateurActuel.email);
@@ -3147,7 +3147,7 @@ function envoyerContact(){
   const sujet = g('ct-sujet').value.trim() || "Demande d'information";
   const msg = g('ct-msg').value.trim();
   if (!nom || !msg) return alert('Merci de renseigner votre nom et votre message.');
-  const emailAdmin = 'lancelle.danielle@neuf.fr';
+  const emailAdmin = 'fabrice.kaeder@yahoo.com';
   window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[Assmat +] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
 

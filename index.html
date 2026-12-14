@@ -1253,25 +1253,42 @@
 
 <!-- ========== Questions fréquentes ========== -->
 <section id="faq" style="background:#fff" data-page="faq">
-  <div class="container" style="max-width:800px">
-    <h2>Questions fréquentes</h2>
-    <p class="subtitle">&nbsp;</p>
-    <details><summary>Quelle différence entre année complète et année incomplète ?</summary>
-      <p>En année complète, l'enfant est accueilli 47 semaines par an et l'assistante maternelle prend ses 5 semaines de congés payés : le salaire est calculé sur 52 semaines et les congés sont inclus dans la mensualisation. En année incomplète (46 semaines d'accueil ou moins), le salaire est calculé sur les semaines programmées et les congés payés sont versés en plus.</p></details>
-    <details><summary>Les calculs sont-ils conformes à la convention collective ?</summary>
-      <p>Les simulateurs reposent sur la convention collective IDCC 3239, en vigueur depuis le 1er janvier 2022. Les résultats restent des simulations indicatives. En cas de doute ou de litige, rapprochez-vous de votre RPE (Relais Petite Enfance), de la DREETS ou d'un professionnel du droit.</p></details>
-    <details><summary>Qu'est-ce que la mensualisation ?</summary>
-      <p>C'est le lissage du salaire sur 12 mois. Le salaire de base est identique chaque mois, que le mois compte 4 ou 5 semaines, et que l'enfant soit accueilli ou non (hors absences prévues par la convention).</p></details>
-    <details><summary>Comment sont calculés les congés payés ?</summary>
-      <p>On compare deux méthodes : le maintien du salaire pendant les congés, et 10 % de la rémunération brute perçue sur la période de référence (1er juin – 31 mai). La méthode la plus avantageuse pour la salariée s'applique.</p></details>
-    <details><summary>Puis-je résilier mon abonnement à tout moment ?</summary>
-      <p>Oui. L'abonnement mensuel est sans engagement. L'abonnement annuel reste actif jusqu'à la fin de la période payée.</p></details>
-    <details><summary>Mes données sont-elles protégées ?</summary>
-      <p>Oui. Les données sont hébergées en Europe et traitées conformément au RGPD. Elles ne sont jamais revendues.</p></details>
-	<details>
-      <summary>Puis-je vous soumettre ma situation personnelle ou un désaccord avec mon employeur / mon assistant maternel ?</summary>
-      <p>Vous pouvez tout à fait poser vos questions via le formulaire de contact ou l'espace d'échange pour mieux comprendre une règle de la convention collective (IDCC 3239), un mécanisme de calcul ou une démarche administrative. En revanche, mon rôle est celui d'une <strong>formatrice</strong> et non d'un avocat ou d'un juriste : j'explique les principes généraux applicables, j'illustre la règle à travers un exemple type et je vous oriente vers les textes de référence ou les organismes compétents (Pajemploi, France Travail, DREETS, RPE, professionnels du droit). Je n'effectue pas de calcul personnalisé du dû à votre place en cas de litige et je ne tranche pas un différend entre un parent employeur et un assistant maternel. Toute question portant sur un cas concret est traitée sous l'angle d'un <strong>cas d'école général</strong> afin de vous éclairer en toute neutralité.</p>
-    </details>
+  <div class="container" style="max-width:850px">
+    <h2>Questions fréquentes (FAQ)</h2>
+    <p class="subtitle">Explications générales sur les règles de la convention collective IDCC 3239 et les mécanismes courants</p>
+
+    <div id="faq-liste"></div>
+
+    <!-- Formulaire pour poser une question générale -->
+    <div class="admin-card" style="margin-top:40px;border:2px solid #e0dcff">
+      <h3>✍️ Poser une question pour la FAQ</h3>
+      <div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:12px 16px;margin-bottom:16px;font-size:.9rem;border-radius:6px">
+        <strong>⚠️ Important — Explications générales uniquement (pas de cas par cas) :</strong><br>
+        Cet espace permet de demander des éclaircissements généraux sur une règle, un calcul ou la compréhension d'un différend type. <strong>Aucun traitement au cas par cas</strong>, aucune consultation juridique personnalisée et aucun calcul de sommes dues sur dossier individuel ne sont réalisés. Les questions retenues reçoivent une réponse générale publiée ici.
+      </div>
+      <div class="grid">
+        <div>
+          <label for="faq-q-nom">Votre prénom / pseudo</label>
+          <input type="text" id="faq-q-nom" placeholder="ex : Sophie">
+        </div>
+        <div>
+          <label for="faq-q-role">Vous êtes</label>
+          <select id="faq-q-role">
+            <option value="Assistante maternelle">Assistante maternelle</option>
+            <option value="Parent employeur">Parent employeur</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="faq-q-txt">Votre question générale *</label>
+        <textarea id="faq-q-txt" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:90px" placeholder="ex : Comment fonctionne le préavis en cas de retrait d'enfant pendant un arrêt maladie ?"></textarea>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;cursor:pointer;font-size:.9rem">
+        <input type="checkbox" id="faq-q-chk" style="width:auto;margin-top:4px">
+        <span>Je confirme que ma question porte sur une règle générale (et non sur un dossier personnel ou un litige au cas par cas).</span>
+      </label>
+      <button type="button" class="btn" style="margin-top:14px" onclick="envoyerQuestionFaq()">📩 Envoyer ma question</button>
+    </div>
   </div>
 </section>
 
@@ -1425,7 +1442,27 @@
       <div id="adm-fiches-liste" style="margin-top:20px"></div>
     </div>
 
-    <!-- 3. Tableau de bord des abonnements & comptes -->
+    <!-- 2 bis. Foire aux questions (FAQ) -->
+    <div class="admin-card">
+      <h3>❓ Gérer la Foire aux questions (FAQ)</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Publiez des réponses pédagogiques d'ordre général (explication des règles et des différends types, hors cas par cas).</p>
+      <input type="hidden" id="adm-faq-id">
+      <div class="grid">
+        <div style="grid-column:1/-1"><label for="adm-faq-q">Question *</label><input type="text" id="adm-faq-q" placeholder="ex : Que faire en cas de désaccord sur les dates de congés ?"></div>
+        <div><label for="adm-faq-ordre">Ordre d'affichage</label><input type="number" id="adm-faq-ordre" value="1"></div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="adm-faq-r">Réponse générale *</label>
+        <textarea id="adm-faq-r" style="width:100%;min-height:110px;padding:11px;border:2px solid #e0dcff;border-radius:10px;font-family:inherit;font-size:.95rem" placeholder="Rédigez une réponse claire et générale…"></textarea>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn" onclick="sauverFaqAdmin()">💾 Enregistrer la Q&amp;R</button>
+        <button type="button" class="btn btn-outline" onclick="viderFormFaqAdmin()">Nouvelle question</button>
+      </div>
+      <div id="adm-faq-liste" style="margin-top:20px"></div>
+    </div>
+	
+	<!-- 3. Tableau de bord des abonnements & comptes -->
     <div class="admin-card">
       <h3>📊 Suivi des abonnements &amp; Comptes inscrits</h3>
       <div class="stats-grid" id="adm-stats"></div>
@@ -2684,6 +2721,7 @@ let utilisateurActuel = null;
 let roleActuel = 'gratuit';
 let authMode = 'login';
 let fichesDb = [];
+let faqDb = [];
 let profilAssmat = {};
 let inviteEmailActuel = '';
 let formuleActuelle = 'gratuit', statutAboActuel = 'inactif', echeanceActuelle = '';
@@ -2875,6 +2913,88 @@ function imprimerFicheModale(){
   window.print();
 }
 
+/* Charger et gérer la FAQ depuis Supabase */
+async function chargerFaqSupabase(){
+  const { data } = await sb.from('faq').select('*').order('ordre', { ascending: true });
+  faqDb = data || [];
+  const zone = g('faq-liste');
+  if (zone) {
+    zone.innerHTML = faqDb.length
+      ? faqDb.map(q => `<details><summary>${esc(q.question)}</summary><p>${esc(q.reponse).replace(/\n/g, '<br>')}</p></details>`).join('')
+      : '<p style="text-align:center;color:var(--muted)">Aucune question pour le moment.</p>';
+  }
+  if (roleActuel === 'admin') afficherFaqAdmin();
+}
+
+async function envoyerQuestionFaq(){
+  const nom = g('faq-q-nom').value.trim();
+  const role = g('faq-q-role').value;
+  const question = g('faq-q-txt').value.trim();
+  if (!question) return alert('Merci de saisir votre question.');
+  if (!g('faq-q-chk').checked) return alert("Merci de cocher la case confirmant que votre question est d'ordre général.");
+
+  try {
+    await fetch(URL_AVIS, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ type: 'question_faq', nom, role, question })
+    });
+  } catch(e) {
+    return alert("Erreur lors de l'envoi. Merci de réessayer.");
+  }
+  g('faq-q-nom').value = '';
+  g('faq-q-txt').value = '';
+  g('faq-q-chk').checked = false;
+  alert("Merci ! Votre question a bien été transmise. Si elle relève d'une règle générale, sa réponse sera publiée dans la FAQ.");
+}
+
+function viderFormFaqAdmin(){
+  ['adm-faq-id','adm-faq-q','adm-faq-r'].forEach(k => g(k).value = '');
+  g('adm-faq-ordre').value = faqDb.length + 1;
+}
+function afficherFaqAdmin(){
+  if (!g('adm-faq-liste')) return;
+  g('adm-faq-liste').innerHTML = faqDb.length ? `
+    <table class="admin-table">
+      <tr><th>Question</th><th>Actions</th></tr>
+      ${faqDb.map(q => `
+        <tr>
+          <td><strong>${esc(q.question)}</strong></td>
+          <td style="display:flex;gap:8px">
+            <button type="button" class="btn btn-sm btn-outline" onclick="editerFaqAdmin('${esc(q.id)}')">✏️</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="supprimerFaqAdmin('${esc(q.id)}')">🗑️</button>
+          </td>
+        </tr>`).join('')}
+    </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune question.</p>';
+}
+function editerFaqAdmin(id){
+  const q = faqDb.find(x => x.id === id);
+  if (!q) return;
+  g('adm-faq-id').value = q.id;
+  g('adm-faq-q').value = q.question;
+  g('adm-faq-r').value = q.reponse;
+  g('adm-faq-ordre').value = q.ordre || 1;
+  g('adm-faq-q').scrollIntoView({behavior:'smooth', block:'center'});
+}
+async function sauverFaqAdmin(){
+  const id = g('adm-faq-id').value || ('q_' + Date.now());
+  const question = g('adm-faq-q').value.trim();
+  const reponse = g('adm-faq-r').value.trim();
+  if (!question || !reponse) return alert('Merci de renseigner la question et la réponse.');
+  const { error } = await sb.from('faq').upsert({
+    id, question, reponse, ordre: parseInt(g('adm-faq-ordre').value) || 0
+  });
+  if (error) return alert('Erreur : ' + error.message);
+  viderFormFaqAdmin();
+  await chargerFaqSupabase();
+  alert('Question enregistrée dans la FAQ !');
+}
+async function supprimerFaqAdmin(id){
+  if (!confirm('Supprimer cette question de la FAQ ?')) return;
+  await sb.from('faq').delete().eq('id', id);
+  await chargerFaqSupabase();
+}
+
 /* Fonctions de l'espace Admin */
 async function chargerDonneesAdmin(){
   const { data: cfg } = await sb.from('config').select('*').eq('id', 1).single();
@@ -2883,7 +3003,7 @@ async function chargerDonneesAdmin(){
     g('adm-coeff').value = cfg.coeff_net;
     g('adm-reduc').value = cfg.reduc_hc;
   }
-  afficherFichesAdmin();
+  afficherFichesAdmin(); afficherFaqAdmin();
 
   const { data: users } = await sb.from('profiles').select('*').order('email');
   if (users) {
@@ -3138,6 +3258,7 @@ async function changerMdpProfil(){
 if (sb) {
   chargerConfigSupabase();
   chargerFichesSupabase();
+  chargerFaqSupabase();
   chargerSession();
 }
 
